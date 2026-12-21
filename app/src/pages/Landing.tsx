@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { compact, num, useData, monthName, ThemeButton } from "../lib";
+import { compact, num, useData, monthName } from "../lib";
 import { predictRisk, riskLabel, riskLevel } from "../predict";
 
 const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
@@ -137,7 +137,6 @@ export default function Landing() {
           <span className="mono muted hide-sm" style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="dot" /> {data?.meta?.data_contoh ? "Data contoh" : "Data 2022–2024"}
           </span>
-          <ThemeButton />
           <Link to="/masuk" className="btn-dark">
             Masuk dashboard
           </Link>

@@ -1,14 +1,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  BookOpenIcon, BrainIcon, CalendarBlankIcon, CaretRightIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon,
+  BookOpenIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon,
   PulseIcon, SidebarSimpleIcon, SignOutIcon, SquaresFourIcon, WarningIcon, XIcon,
 } from "@phosphor-icons/react";
-import { auth, Loading, monthName, prefs, ThemeButton, useData } from "../lib";
+import { auth, Loading, monthName, prefs, ThemeButton, useData, useTheme } from "../lib";
 import { Brand } from "../pages/Landing";
 
 type Item = { to: string; label: string; full: string; icon: (active: boolean) => ReactNode };
-const ic = (C: typeof GaugeIcon) => (a: boolean) => <C size={20} weight={a ? "fill" : "regular"} />;
+const ic = (C: typeof GaugeIcon) => (a: boolean) => <C size={20} weight={a ? "bold" : "regular"} />;
 
 export const MENU: Item[] = [
   { to: "/dashboard", label: "Ringkasan", full: "Dashboard Overview", icon: ic(SquaresFourIcon) },
@@ -25,6 +25,7 @@ export default function Layout() {
   const loc = useLocation();
   const nav = useNavigate();
   const { data } = useData();
+  const { theme } = useTheme();
   const [collapsed, setCollapsed] = useState(() => prefs.get("lk_sidebar") === "1");
   const [drawer, setDrawer] = useState(false);
   const [hideBanner, setHideBanner] = useState(() => prefs.get("lk_banner") === "0");
@@ -35,7 +36,6 @@ export default function Layout() {
   if (!user) return <Navigate to="/masuk" replace state={{ from: loc.pathname }} />;
   const all = [...MENU, EXTRA];
   const cur = [...all].reverse().find((m) => (m.to === "/dashboard" ? loc.pathname === "/dashboard" || loc.pathname === "/dashboard/" : loc.pathname.startsWith(m.to))) ?? MENU[0];
-  const initials = user.nama.split(" ").map((w) => w[0]).join("").slice(0, 2);
 
   const link = (m: Item) => (
     <NavLink key={m.to} to={m.to} end={m.to === "/dashboard"} className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} data-tip={m.label} aria-label={collapsed ? m.label : undefined}>
@@ -49,7 +49,7 @@ export default function Layout() {
   );
 
   return (
-    <div className={`app ${collapsed ? "collapsed" : ""} ${drawer ? "drawer" : ""}`}>
+    <div className={`app ${collapsed ? "collapsed" : ""} ${drawer ? "drawer" : ""}`} data-theme={theme}>
       <aside className="side" aria-label="Navigasi dashboard">
         <div className="side-head">
           <Brand />
@@ -67,7 +67,7 @@ export default function Layout() {
         <div className="side-foot">
           <button className="side-btn collapse-btn" onClick={() => setCollapsed(!collapsed)} data-tip={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"} aria-label={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"} aria-expanded={!collapsed}>
             <SidebarSimpleIcon size={20} />
-            <span className="lbl">Ciutkan sidebar</span>
+            <span className="lbl">Ciutkan menu</span>
           </button>
           <button
             className="side-btn"
@@ -81,13 +81,6 @@ export default function Layout() {
             <SignOutIcon size={20} />
             <span className="lbl">Keluar</span>
           </button>
-          <div className="user-chip" title={`${user.nama} · ${user.email}`}>
-            <span className="avatar">{initials}</span>
-            <span className="who">
-              <b>{user.nama}</b>
-              <span>{user.email}</span>
-            </span>
-          </div>
         </div>
       </aside>
       <div className="scrim" onClick={() => setDrawer(false)} aria-hidden />
@@ -100,19 +93,19 @@ export default function Layout() {
             </button>
             <div className="crumb">
               <span className="hide-sm">Dashboard</span>
-              <CaretRightIcon size={12} className="hide-sm" />
+              <span className="hide-sm">/</span>
               <b>{cur.label}</b>
             </div>
           </div>
           <div className="topbar-r">
             {data?.meta?.data_contoh && (
               <span className="chip warn hide-sm" title="Angka berasal dari data simulasi">
-                <WarningIcon size={14} weight="fill" /> Data contoh
+                <span className="dot" style={{ background: "var(--warn)" }} /> Data contoh
               </span>
             )}
             {data && (
               <span className="chip hide-sm">
-                <CalendarBlankIcon size={14} /> Data s.d. {monthName(data.meta.periode.sampai.slice(0, 7))}
+                <span className="dot" /> Data s.d. {monthName(data.meta.periode.sampai.slice(0, 7))}
               </span>
             )}
             <ThemeButton />

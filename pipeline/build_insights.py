@@ -280,13 +280,13 @@ def main(raw, out):
             "Total pembelian BBM dibagi jarak tempuh."),
         kpi("kml", "Efisiensi BBM armada", "kml", "km/L", None, "naik", 2, 1,
             "Rata-rata efisiensi bahan bakar per perjalanan (dikonversi dari MPG)."),
-        kpi("det", "Rata-rata waktu tunggu bongkar", "detensi", "menit", None, "turun", 0, 1,
+        kpi("det", "Waktu tunggu bongkar", "detensi", "menit", None, "turun", 0, 1,
             "Detention: lama truk menunggu di fasilitas pelanggan saat pengiriman."),
         kpi("util", "Utilisasi armada", "km_per_truk", "km/truk/bulan", None, "naik", 0, 1,
             "Jarak tempuh rata-rata per truk aktif dalam sebulan."),
         kpi("safety", "Insiden per 1 juta km", "insiden_per_juta_km", "insiden", None, "turun", 2, 1,
             "Jumlah insiden keselamatan dinormalisasi terhadap jarak tempuh."),
-        kpi("margin", "Margin operasional (setelah BBM & perawatan)", "margin_bbm_pct", "%", None, "naik", 1, 1,
+        kpi("margin", "Margin operasional", "margin_bbm_pct", "%", None, "naik", 1, 1,
             "Pendapatan dikurangi biaya BBM dan perawatan, dibagi pendapatan. Belum termasuk gaji sopir."),
     ]
 

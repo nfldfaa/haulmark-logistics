@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowRightIcon, CheckIcon, ClockIcon, CurrencyDollarIcon, GasPumpIcon, LightbulbIcon, SlidersHorizontalIcon, TrendUpIcon, UserIcon, WarehouseIcon,
+  ArrowRightIcon, CheckIcon, LightbulbIcon, SlidersHorizontalIcon,
 } from "@phosphor-icons/react";
 import { Badge, num, PageHead, Panel, prefs, Seg, useData } from "../lib";
 import { featureName, predictRisk, riskLabel, riskLevel } from "../predict";
@@ -9,9 +9,6 @@ import { featureName, predictRisk, riskLabel, riskLevel } from "../predict";
 const DONE_KEY = "lk_rec_done";
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
-const CAT_ICON: Record<string, any> = {
-  "Jadwal & rute": ClockIcon, "Armada & BBM": GasPumpIcon, "Harga & margin": CurrencyDollarIcon, Kapasitas: TrendUpIcon, Sopir: UserIcon, Fasilitas: WarehouseIcon,
-};
 
 export default function Rekomendasi() {
   const { data } = useData();
@@ -48,15 +45,13 @@ export default function Rekomendasi() {
         <div style={{ display: "grid", gap: 12 }}>
           {list.map((r: any) => {
             const isDone = done.includes(r.id);
-            const I = CAT_ICON[r.kategori] ?? LightbulbIcon;
             return (
               <article key={r.id} className={`rec ${r.prioritas === "Tinggi" ? "hi" : ""} ${isDone ? "done" : ""}`}>
-                <div className="rk"><I size={22} weight="duotone" /></div>
+                <div className="rk">{r.id.slice(1)}</div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                     <Badge status={r.prioritas === "Tinggi" ? "kritis" : r.prioritas === "Sedang" ? "waspada" : "info"} icon={false}>Prioritas {r.prioritas.toLowerCase()}</Badge>
-                    <span className="badge info">{r.kategori}</span>
-                    <span style={{ fontSize: 12, color: "var(--text-3)" }}>Skor {num(r.skor, 0)}</span>
+                    <span className="code" style={{ textTransform: "uppercase", letterSpacing: ".08em", fontSize: 10.5 }}>{r.kategori} · skor {num(r.skor, 0)}</span>
                   </div>
                   <h4>{r.judul}</h4>
                   <p className="why">{r.alasan}</p>
@@ -144,12 +139,12 @@ function Simulator() {
           </label>
         </div>
         <div className="gauge" aria-live="polite">
-          <span style={{ fontSize: 13, color: "var(--text-2)", fontWeight: 500 }}>Peluang terlambat</span>
+          <span className="lbl">Peluang terlambat</span>
           <span className="v" style={{ color }}>{num(out.p * 100, 0)}%</span>
           <span><Badge status={lvl}>{riskLabel(out.p)}</Badge></span>
           <div className="meter" style={{ marginTop: 4 }}><i style={{ width: `${out.p * 100}%`, background: color }} /></div>
-          <div style={{ fontSize: 13, marginTop: 4 }}>
-            <b>Faktor terbesar</b>
+          <div style={{ fontSize: 13, marginTop: 6 }}>
+            <span className="lbl">Faktor terbesar</span>
             <ul>
               {out.contrib.slice(0, 3).map((c) => (
                 <li key={c.fitur}>{featureName(c.fitur)} {c.nilai >= 0 ? "menaikkan" : "menurunkan"} risiko</li>

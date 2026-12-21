@@ -49,7 +49,7 @@ export default function Visualisasi() {
               <YAxis tick={c.AX} tickLine={false} axisLine={false} tickFormatter={(x) => `${num(x / 1000)}rb`} />
               <Tooltip content={<Tip fmt={(x: number) => usd(x)} />} cursor={{ fill: c.cursor }} />
               {types.map((t, i) => (
-                <Bar key={t} dataKey={t} name={t} stackId="a" fill={c.series[i % 3]} stroke={c.surface} strokeWidth={1} radius={i === types.length - 1 ? [3, 3, 0, 0] : 0} />
+                <Bar key={t} dataKey={t} name={t} stackId="a" fill={c.series[i % 3]} stroke={c.surface} strokeWidth={1} radius={0} />
               ))}
             </BarChart>
           </ResponsiveContainer>
@@ -110,7 +110,7 @@ export default function Visualisasi() {
                 <XAxis dataKey="rentang" tick={{ ...c.AX, fontSize: 9.5 }} tickLine={false} interval={0} axisLine={c.axisLine} />
                 <YAxis tick={c.AX} tickLine={false} axisLine={false} />
                 <Tooltip content={<Tip fmt={(x: number) => `${num(x)} pengiriman`} />} cursor={{ fill: c.cursor }} />
-                <Bar dataKey="jumlah" name="Pengiriman telat" fill={c.s2} radius={[3, 3, 0, 0]} />
+                <Bar dataKey="jumlah" name="Pengiriman telat" fill={c.s2} radius={0} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -126,7 +126,7 @@ export default function Visualisasi() {
                 <XAxis type="number" domain={[0, 100]} tick={c.AX} tickLine={false} axisLine={c.axisLine} unit="%" />
                 <YAxis type="category" dataKey="rute" tick={{ ...c.AX, fontSize: 11 }} width={180} tickLine={false} axisLine={false} />
                 <Tooltip content={<Tip fmt={(x: number) => `${num(x, 1)}%`} />} cursor={{ fill: c.cursor }} />
-                <Bar dataKey="tepat_waktu_pct" name="Tepat waktu" fill={c.accent} radius={[0, 4, 4, 0]} barSize={14} label={{ position: "right", fontSize: 11, fill: c.text2, formatter: (x: any) => `${num(x, 0)}%` }} />
+                <Bar dataKey="tepat_waktu_pct" name="Tepat waktu" fill={c.accent} radius={0} barSize={14} label={{ position: "right", fontSize: 11, fill: c.text2, formatter: (x: any) => `${num(x, 0)}%` }} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -179,7 +179,7 @@ export default function Visualisasi() {
                 <XAxis type="number" hide />
                 <YAxis type="category" dataKey="nama" tick={{ ...c.AX, fontSize: 11 }} width={120} tickLine={false} axisLine={false} />
                 <Tooltip content={<Tip fmt={(x: number) => usd(x)} />} cursor={{ fill: c.cursor }} />
-                <Bar dataKey="pendapatan" name="Pendapatan" barSize={14} radius={[0, 4, 4, 0]} label={{ position: "right", fontSize: 11, fill: c.text2, formatter: (x: any) => `${num(x / 1000)}rb` }}>
+                <Bar dataKey="pendapatan" name="Pendapatan" barSize={14} radius={0} label={{ position: "right", fontSize: 11, fill: c.text2, formatter: (x: any) => `${num(x / 1000)}rb` }}>
                   {v.pelanggan_teratas.map((_: any, i: number) => <Cell key={i} fill={i === 0 ? c.accent : c.muted} />)}
                 </Bar>
               </BarChart>

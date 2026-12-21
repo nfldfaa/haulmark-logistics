@@ -65,10 +65,12 @@ describe("setiap halaman tampil tanpa error", () => {
   });
   it("tombol tema dan ciutkan sidebar berfungsi", async () => {
     const { container } = render(<ThemeProvider><DataProvider><MemoryRouter initialEntries={["/dashboard"]}><AppRoutes /></MemoryRouter></DataProvider></ThemeProvider>);
-    await screen.findByText("Ringkasan operasi", {}, { timeout: 4000 });
-    const before = document.documentElement.dataset.theme;
+    await screen.findByRole("heading", { name: /Ringkasan operasi/ }, { timeout: 4000 });
+    const app = () => container.querySelector(".app");
+    expect(app()?.getAttribute("data-theme")).toEqual("light");
     fireEvent.click(screen.getByRole("button", { name: /Ganti ke mode/ }));
-    expect(document.documentElement.dataset.theme).not.toEqual(before);
+    expect(app()?.getAttribute("data-theme")).toEqual("dark");
+    expect(document.documentElement.dataset.theme).toBeUndefined();
     fireEvent.click(screen.getByRole("button", { name: "Ciutkan sidebar" }));
     expect(container.querySelector(".app")?.className).toContain("collapsed");
     expect(screen.getByRole("button", { name: "Lebarkan sidebar" })).toBeTruthy();

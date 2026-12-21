@@ -11,10 +11,11 @@ export type Insights = any;
    ========================================================= */
 const DataCtx = createContext<{ data: Insights | null; error: string | null }>({ data: null, error: null });
 
-export function DataProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Insights | null>(null);
+export function DataProvider({ children, initial = null }: { children: ReactNode; initial?: Insights | null }) {
+  const [data, setData] = useState<Insights | null>(initial);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (initial) return;
     fetch(`${import.meta.env.BASE_URL}data/insights.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -61,18 +62,12 @@ const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "l
 
 function initialTheme(): Theme {
   const saved = local.get("lk_theme");
-  if (saved === "light" || saved === "dark") return saved;
-  try {
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  } catch {
-    return "light";
-  }
+  return saved === "dark" ? "dark" : "light"; // default terang, sama seperti landing
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+export function ThemeProvider({ children, initial }: { children: ReactNode; initial?: Theme }) {
+  const [theme, setTheme] = useState<Theme>(initial ?? initialTheme);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
     local.set("lk_theme", theme);
   }, [theme]);
   const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
@@ -94,14 +89,14 @@ export function ThemeButton() {
 /* warna grafik per tema (palet kategori divalidasi untuk buta warna) */
 const PALETTE = {
   light: {
-    accent: "#2b4eff", s2: "#e07b39", s3: "#1f9e89", ink: "#15171c", text2: "#565b67", text3: "#858b98",
-    muted: "#c7cbd4", grid: "#eceef2", axis: "#d5d8df", cursor: "rgba(43,78,255,0.06)", surface: "#ffffff",
-    bad: "#c81e3a", good: "#15803d", ref: "#15171c", band: "#2b4eff",
+    accent: "#2b4eff", s2: "#e07b39", s3: "#1f9e89", ink: "#1a1a1a", text2: "#5c5c5c", text3: "#8a8a8a",
+    muted: "#cfcfcf", grid: "#ececec", axis: "#cfcfcf", cursor: "rgba(26,26,26,0.04)", surface: "#ffffff",
+    bad: "#d7263d", good: "#1b8a3a", ref: "#1a1a1a", band: "#2b4eff",
   },
   dark: {
-    accent: "#5b78ff", s2: "#e4752f", s3: "#1fa88e", ink: "#eceef2", text2: "#a7adba", text3: "#7a8191",
-    muted: "#3a404d", grid: "#232831", axis: "#2f3541", cursor: "rgba(91,120,255,0.10)", surface: "#15181e",
-    bad: "#ff6b7f", good: "#34c76f", ref: "#a7adba", band: "#5b78ff",
+    accent: "#5b78ff", s2: "#e4752f", s3: "#1fa88e", ink: "#f2f2f2", text2: "#a3a3a3", text3: "#7a7a7a",
+    muted: "#3a3a3a", grid: "#232323", axis: "#333333", cursor: "rgba(255,255,255,0.04)", surface: "#111111",
+    bad: "#ff6b7f", good: "#34c76f", ref: "#a3a3a3", band: "#5b78ff",
   },
 };
 export function useChart() {
@@ -111,7 +106,7 @@ export function useChart() {
     return {
       ...c,
       series: [c.accent, c.s2, c.s3],
-      AX: { fill: c.text3, fontSize: 11, fontFamily: "Inter Variable, Inter, sans-serif" },
+      AX: { fill: c.text3, fontSize: 10, fontFamily: "JetBrains Mono, monospace" },
       GRID: { stroke: c.grid, vertical: false },
       axisLine: { stroke: c.axis },
     };
@@ -233,7 +228,7 @@ export function PageHead({ icon, kicker, judul, desc, right }: { icon?: ReactNod
           {icon}
           {kicker}
         </span>
-        <h1>{judul}</h1>
+        <h1>{typeof judul === "string" ? <>{judul.split(" ").slice(0, -1).join(" ")} <span className="hl">{judul.split(" ").slice(-1)[0]}</span></> : judul}</h1>
         {desc ? <p>{desc}</p> : null}
       </div>
       {right}

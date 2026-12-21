@@ -39,8 +39,8 @@ export default function Overview() {
       />
 
       <div className="grid g4">
-        <Stat hero label={`Ketepatan waktu · ${monthName(cur.bulan)}`} value={num(cur.tepat_waktu_pct, 1)} unit="%" icon={<ClockIcon size={18} weight="bold" />}>
-          <span className="d">Target {otdKpi?.target}% · bulan lalu {num(prev.tepat_waktu_pct, 1)}%</span>
+        <Stat hero label="Ketepatan waktu" value={num(cur.tepat_waktu_pct, 1)} unit="%" icon={<ClockIcon size={18} weight="bold" />}>
+          <span className="d">{monthName(cur.bulan)} · target {otdKpi?.target}% · bulan lalu {num(prev.tepat_waktu_pct, 1)}%</span>
         </Stat>
         <Stat label="Muatan dikirim" value={num(cur.muatan)} icon={<PackageIcon size={18} weight="bold" />}>
           <Delta cur={cur.muatan} prev={prev.muatan} />
@@ -62,7 +62,7 @@ export default function Overview() {
                 <XAxis dataKey="label" tick={c.AX} interval={5} tickLine={false} axisLine={c.axisLine} />
                 <YAxis tick={c.AX} tickLine={false} axisLine={false} />
                 <Tooltip content={<Tip fmt={(v: number) => `${num(v)} muatan`} />} cursor={{ fill: c.cursor }} />
-                <Bar dataKey="muatan" name="Muatan" fill={c.accent} radius={[3, 3, 0, 0]} />
+                <Bar dataKey="muatan" name="Muatan" fill={c.accent} radius={0} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -186,18 +186,6 @@ export default function Overview() {
                 </tr>
               </tbody>
             </table>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            <div className="sub" style={{ fontSize: 12.5, color: "var(--text-3)", marginBottom: 6 }}>Pendapatan per bulan (USD)</div>
-            <div style={{ height: 100 }}>
-              <ResponsiveContainer>
-                <BarChart data={trend} margin={{ top: 0, right: 0, left: 0, bottom: 0 }} barCategoryGap={2}>
-                  <XAxis dataKey="label" hide />
-                  <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: c.cursor }} />
-                  <Bar dataKey="pendapatan" name="Pendapatan" fill={c.s3} radius={[2, 2, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
           </div>
         </Panel>
       </div>

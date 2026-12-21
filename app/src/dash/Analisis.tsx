@@ -102,7 +102,7 @@ function Telat({ a }: { a: any }) {
                     ) : null
                   }
                 />
-                <Bar dataKey="koefisien" barSize={14} radius={3}>
+                <Bar dataKey="koefisien" barSize={14} radius={0}>
                   {coef.map((x: any) => <Cell key={x.fitur} fill={x.koefisien >= 0 ? c.s2 : c.accent} />)}
                 </Bar>
               </BarChart>
@@ -290,7 +290,7 @@ function Bbm({ a }: { a: any }) {
                   ) : null
                 }
               />
-              <Bar dataKey="kml" radius={[3, 3, 0, 0]}>
+              <Bar dataKey="kml" radius={0}>
                 {trucks.map((t: any) => <Cell key={t.truck_id} fill={t.anomali ? c.bad : c.muted} />)}
               </Bar>
             </BarChart>
@@ -390,7 +390,7 @@ function Klaster({ a }: { a: any }) {
                 <XAxis dataKey="nama" tick={{ ...c.AX, fontSize: 10.5 }} tickLine={false} axisLine={c.axisLine} interval={0} />
                 <YAxis tick={c.AX} domain={[0, 100]} unit="%" tickLine={false} axisLine={false} />
                 <Tooltip cursor={{ fill: c.cursor }} content={<Tip fmt={(x: number) => `${num(x, 1)}%`} />} />
-                <Bar dataKey="tepat_waktu_pct" name="Tepat waktu" barSize={44} radius={[4, 4, 0, 0]} label={{ position: "top", fontSize: 11, fill: c.text2, formatter: (x: any) => `${num(x, 0)}%` }}>
+                <Bar dataKey="tepat_waktu_pct" name="Tepat waktu" barSize={44} radius={0} label={{ position: "top", fontSize: 11, fill: c.text2, formatter: (x: any) => `${num(x, 0)}%` }}>
                   {a.klaster.map((k: any) => <Cell key={k.id} fill={k.nama === sel ? c.accent : c.muted} />)}
                 </Bar>
               </BarChart>

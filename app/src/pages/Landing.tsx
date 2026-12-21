@@ -429,7 +429,7 @@ export default function Landing() {
         </div>
         {/* Wordmark selalu pas selebar halaman di semua ukuran layar */}
         <svg className="huge" viewBox="0 0 1000 152" preserveAspectRatio="xMidYMid meet" aria-hidden focusable="false">
-          <text x="0" y="146" textLength="1000" lengthAdjust="spacingAndGlyphs">HAULMARK</text>
+          <text x="-9" y="146" textLength="1009" lengthAdjust="spacingAndGlyphs">HAULMARK</text>
         </svg>
         <div className="bottom mono">
           <span>© 2026 Haulmark · proyek akademik</span>

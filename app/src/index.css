@@ -198,6 +198,7 @@ img { display: block; max-width: 100%; }
 .card { background: var(--surface-2); border: 1px solid var(--line); padding: 22px 20px 20px; display: flex; flex-direction: column; }
 .card .art { height: 200px; margin: 16px 0 34px; background: repeating-linear-gradient(135deg, var(--surface-3) 0 9px, var(--line) 9px 10px); display: grid; place-items: center; color: var(--text); }
 
+#dataset, #hasil, #proses { scroll-margin-top: 72px; }
 .dark-sec { background: var(--band); color: #fff; padding: 64px 24px 56px; margin-top: 120px; }
 .dark-sec .head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 36px; border-bottom: 1px solid #3a3a3a; gap: 16px; flex-wrap: wrap; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -508,8 +509,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
   .sec-grid, .cta, .login, .cards3, .tiles, .g2 { grid-template-columns: minmax(0, 1fr); }
   .acc-row { grid-template-columns: 1fr 24px; }
   .acc-row .d, .acc-row .mono { display: none; }
-  .gantt, .ticks { grid-template-columns: 1fr; }
-  .ticks > div:first-child { display: none; }
+  .gantt, .ticks { grid-template-columns: 190px minmax(0, 1fr); }
+  .gantt .lab b { font-size: 17px; }
   .footer .cols { grid-template-columns: 1fr 1fr; }
   .login-media { min-height: 260px; }
   .nav-right .mono { display: none !important; }
@@ -518,6 +519,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
   .g4, .flow, .sim .fgrid, .form-grid { grid-template-columns: minmax(0, 1fr); }
   .dark-sec .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
   .dark-sec .tab { padding: 12px 6px; font-size: 12px; text-align: center; }
+  .gantt, .ticks { grid-template-columns: minmax(0, 1fr); }
+  .ticks > div:first-child { display: none; }
   .gantt { row-gap: 18px; }
   .gantt .track { height: 42px; margin-top: 8px; }
   .gantt .seg-l { left: 0 !important; }

@@ -6,7 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { Badge, Delta, monthName, num, PageHead, Panel, Seg, Tip, useChart, useData } from "../lib";
 
-const dec = (k: any) => (k.satuan.includes("USD") ? (k.id === "fuel_km" ? 3 : 2) : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0);
+const dec = (k: any) => (k.satuan.includes("$") ? (k.id === "fuel_km" ? 3 : 2) : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0);
 const ICONS: Record<string, any> = {
   otd: ClockIcon, rev_km: CurrencyDollarIcon, fuel_km: GasPumpIcon, kml: GaugeIcon, det: TimerIcon, util: TruckIcon, safety: ShieldCheckIcon, margin: PercentIcon,
 };

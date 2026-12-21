@@ -143,7 +143,7 @@ export function useChart() {
    ========================================================= */
 const nf = (d = 0) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: d, minimumFractionDigits: d });
 export const num = (v: number | null | undefined, d = 0) => (v == null ? "–" : nf(d).format(v));
-export const usd = (v: number | null | undefined, d = 0) => (v == null ? "–" : `USD ${nf(d).format(v)}`);
+export const usd = (v: number | null | undefined, d = 0) => (v == null ? "–" : `${v < 0 ? "-" : ""}$${nf(d).format(Math.abs(v))}`);
 export const compact = (v: number | null | undefined) => {
   if (v == null) return "–";
   const a = Math.abs(v);
@@ -196,7 +196,7 @@ const STATUS_ICON: Record<string, ReactNode> = {
 };
 
 /** jumlah desimal tampilan untuk tiap KPI */
-export const kdec = (k: any) => (k.satuan.includes("USD") ? (k.id === "fuel_km" ? 3 : 2) : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0);
+export const kdec = (k: any) => (k.satuan.includes("$") ? (k.id === "fuel_km" ? 3 : 2) : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0);
 export const STATUS_OPTS = [
   { value: "aman", label: "Sesuai target" },
   { value: "waspada", label: "Mendekati target" },

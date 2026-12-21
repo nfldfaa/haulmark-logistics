@@ -56,7 +56,7 @@ export default function Visualisasi() {
         right={<Seg label="Filter tahun" value={year} onChange={setYear} options={[{ value: "semua", label: "Semua tahun" }, ...years.map((y) => ({ value: y, label: y }))]} />}
       />
 
-      <Panel title="Pendapatan per jenis muatan" sub="USD per bulan, bertumpuk" icon={<PackageIcon size={18} />} right={<Legend items={types.map((t, i) => ({ label: t, color: c.series[i % 3] }))} />}>
+      <Panel title="Pendapatan per jenis muatan" sub="Dolar AS ($) per bulan, bertumpuk" icon={<PackageIcon size={18} />} right={<Legend items={types.map((t, i) => ({ label: t, color: c.series[i % 3] }))} />}>
         <div className="chart" style={{ minHeight: 290 }}>
           <ResponsiveContainer>
             <BarChart data={rev} margin={{ top: 6, right: 4, left: 4, bottom: 0 }} barCategoryGap={year === "semua" ? 2 : 8}>
@@ -204,14 +204,14 @@ export default function Visualisasi() {
       </div>
 
       <div className="grid g2">
-        <Panel title="Harga BBM rata-rata" sub="USD per liter" icon={<GasPumpIcon size={18} />}>
+        <Panel title="Harga BBM rata-rata" sub="Dolar AS ($) per liter" icon={<GasPumpIcon size={18} />}>
           <div className="chart" style={{ minHeight: 240 }}>
             <ResponsiveContainer>
               <LineChart data={fuel} margin={{ top: 6, right: 10, left: -10, bottom: 0 }}>
                 <CartesianGrid {...c.GRID} />
                 <XAxis dataKey="label" tick={c.AX} interval={year === "semua" ? 5 : 1} tickLine={false} axisLine={c.axisLine} />
                 <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={[(m: number) => Math.floor(m * 10) / 10, (m: number) => Math.ceil(m * 10) / 10]} tickCount={5} allowDecimals tickFormatter={(x) => num(x, 2)} />
-                <Tooltip content={<Tip fmt={(x: number) => `USD ${num(x, 3)}/L`} />} />
+                <Tooltip content={<Tip fmt={(x: number) => `$${num(x, 3)}/L`} />} />
                 <Line dataKey="usd_per_liter" name="Harga BBM" stroke={c.s2} strokeWidth={2} dot={false} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
@@ -239,6 +239,8 @@ export default function Visualisasi() {
           rowKey={(r: any) => r.state}
           search={(r: any) => `${r.state} ${r.nama} ${r.kota_utama} ${r.wilayah}`}
           searchLabel="Cari negara bagian atau kota"
+          wideSearch
+          pageSize={10}
           maxHeight="none"
           filters={[
             { label: "Wilayah", options: uniq(v.per_negara_bagian, (r: any) => r.wilayah), test: (r: any, val) => r.wilayah === val },

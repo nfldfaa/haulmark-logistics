@@ -6,7 +6,7 @@ import {
   RoadHorizonIcon, SquaresFourIcon, TableIcon, TrendUpIcon,
 } from "@phosphor-icons/react";
 import { Badge, compact, Delta, kdec, monthName, num, PageHead, Panel, Stat, STATUS_OPTS, Tip, usd, useChart, useData } from "../lib";
-import { DataTable } from "../table";
+import { DataTable, uniq } from "../table";
 
 const CAT_ICON: Record<string, any> = {
   "Jadwal & rute": ClockIcon, "Armada & BBM": GasPumpIcon, "Harga & margin": CurrencyDollarIcon, Kapasitas: TrendUpIcon,
@@ -69,7 +69,7 @@ export default function Overview() {
         <Stat label="Muatan dikirim" value={num(cur.muatan)} icon={<PackageIcon size={18} weight="bold" />}>
           <Delta cur={cur.muatan} prev={prev.muatan} />
         </Stat>
-        <Stat label="Pendapatan" value={compact(cur.pendapatan)} unit="USD" icon={<CurrencyDollarIcon size={18} weight="bold" />}>
+        <Stat label="Pendapatan" value={`$${compact(cur.pendapatan)}`} icon={<CurrencyDollarIcon size={18} weight="bold" />}>
           <Delta cur={cur.pendapatan} prev={prev.pendapatan} />
         </Stat>
         <Stat label="Jarak tempuh" value={compact(cur.km)} unit="km" icon={<RoadHorizonIcon size={18} weight="bold" />}>
@@ -175,7 +175,7 @@ export default function Overview() {
             rowKey={(y: any) => y.tahun}
             search={(y: any) => String(y.tahun)}
             searchLabel="Cari tahun"
-            filters={[{ label: "Ketepatan", options: [{ value: "naik", label: "Di atas rata-rata" }, { value: "turun", label: "Di bawah rata-rata" }], test: (y: any, v) => (v === "naik" ? y.tepat_waktu_pct >= o.total.tepat_waktu_pct : y.tepat_waktu_pct < o.total.tepat_waktu_pct) }]}
+            filters={[{ label: "Tahun", options: uniq(o.per_tahun, (y: any) => String(y.tahun)), test: (y: any, v) => String(y.tahun) === v }, { label: "Ketepatan", options: [{ value: "naik", label: "Di atas rata-rata" }, { value: "turun", label: "Di bawah rata-rata" }], test: (y: any, v) => (v === "naik" ? y.tepat_waktu_pct >= o.total.tepat_waktu_pct : y.tepat_waktu_pct < o.total.tepat_waktu_pct) }]}
             maxHeight="none"
             cols={[
               { key: "tahun", label: "Tahun", sort: (y: any) => y.tahun, render: (y: any) => <b>{y.tahun}</b> },
@@ -183,7 +183,13 @@ export default function Overview() {
               { key: "pendapatan", label: "Pendapatan", num: true, sort: (y: any) => y.pendapatan, render: (y: any) => usd(y.pendapatan) },
               { key: "otd", label: "Tepat waktu", num: true, sort: (y: any) => y.tepat_waktu_pct, render: (y: any) => `${num(y.tepat_waktu_pct, 1)}%` },
             ]}
-            foot={<tr><td><b>Total</b></td><td className="num"><b>{num(o.total.muatan)}</b></td><td className="num"><b>{usd(o.total.pendapatan)}</b></td><td className="num"><b>{num(o.total.tepat_waktu_pct, 1)}%</b></td></tr>}
+            foot={(rs: any[], all) => {
+              const m = rs.reduce((a, y) => a + y.muatan, 0);
+              const p = rs.reduce((a, y) => a + y.pendapatan, 0);
+              // persentase gabungan ditimbang jumlah muatan tiap tahun
+              const t = all ? o.total.tepat_waktu_pct : rs.reduce((a, y) => a + y.tepat_waktu_pct * y.muatan, 0) / m;
+              return <tr><td><b>{all ? "Total" : "Total terpilih"}</b></td><td className="num"><b>{num(m)}</b></td><td className="num"><b>{usd(p)}</b></td><td className="num"><b>{num(t, 1)}%</b></td></tr>;
+            }}
           />
           <div className="mini-h">Pendapatan per tahun</div>
           <div className="chart" style={{ minHeight: 160 }}>
@@ -193,7 +199,7 @@ export default function Overview() {
                 <YAxis type="category" dataKey="tahun" tick={c.AX} tickLine={false} axisLine={false} width={40} />
                 <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: c.cursor }} />
                 <Bar dataKey="pendapatan" name="Pendapatan" fill={c.accent} radius={0}>
-                  <LabelList dataKey="pendapatan" position="right" formatter={(v: any) => `USD ${compact(Number(v))}`} style={{ fill: c.ink, fontSize: 12, fontFamily: "JetBrains Mono, monospace" }} />
+                  <LabelList dataKey="pendapatan" position="right" formatter={(v: any) => `$${compact(Number(v))}`} style={{ fill: c.ink, fontSize: 12, fontFamily: "JetBrains Mono, monospace" }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

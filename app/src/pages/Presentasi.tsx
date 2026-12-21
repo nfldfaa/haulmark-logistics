@@ -69,6 +69,12 @@ export default function Presentasi() {
   );
 }
 
+/* Pecah judul sebelum kata terakhir supaya selalu dua baris */
+const twoLines = (t: string) => {
+  const w = t.split(" ");
+  return w.length < 2 ? t : <>{w.slice(0, -1).join(" ")}<br />{w[w.length - 1]}</>;
+};
+
 const H = ({ a, b }: { a: string; b: string }) => (
   <h2 className="display s-h">{a} <span className="hl">{b}</span></h2>
 );
@@ -183,12 +189,12 @@ function build(d: any): Slide[] {
           <H a="Empat metode" b="kecerdasan" />
           <div className="s-methods">
             {[
-              ["Prediksi keterlambatan", "Regresi logistik", `AUC ${num(m.auc, 2)} · akurasi ${num(m.akurasi, 1)}% vs tebakan ${num(m.akurasi_baseline, 1)}%`],
-              ["Peramalan volume", "Tren + musiman (OLS)", `Meleset rata-rata ${num(a.peramalan.mape_uji_pct, 1)}% · ${fc.label}: ${num(fc.prediksi)} muatan`],
-              ["Anomali BBM", "Robust z-score", `${a.anomali_bbm.jumlah_anomali} truk jauh lebih boros dari median armada`],
-              ["Segmentasi rute", "K-Means", `${a.segmentasi_rute.klaster.length} kelompok: ${a.segmentasi_rute.klaster.map((k: any) => k.nama).join(", ")}`],
+              ["Prediksi keterlambatan", "Regresi logistik", `Menebak peluang telat tiap kiriman. AUC ${num(m.auc, 2)}, akurasi ${num(m.akurasi, 1)}% vs tebakan ${num(m.akurasi_baseline, 1)}%.`],
+              ["Peramalan volume", "Tren + musiman (OLS)", `Meramal muatan enam bulan ke depan, meleset rata-rata ${num(a.peramalan.mape_uji_pct, 1)}%. ${fc.label}: ${num(fc.prediksi)} muatan.`],
+              ["Anomali BBM", "Robust z-score", `Menandai ${a.anomali_bbm.jumlah_anomali} truk yang jauh lebih boros BBM dibanding median armada.`],
+              ["Segmentasi rute", "K-Means", `Membagi rute menjadi ${a.segmentasi_rute.klaster.length} kelompok, dari yang rawan terlambat sampai yang bernilai tinggi.`],
             ].map(([t, mm, r], j) => (
-              <div key={t}><span className="n">0{j + 1}</span><h4>{t}</h4><em>{mm}</em><p>{r}</p></div>
+              <div key={t}><span className="n">0{j + 1}</span><h4>{twoLines(t)}</h4><em>{mm}</em><p>{r}</p></div>
             ))}
           </div>
           <p className="s-foot">Model diuji dengan data yang tidak dipakai saat melatih: dilatih 2022–2023, diuji 2024.</p>

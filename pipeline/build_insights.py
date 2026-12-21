@@ -309,9 +309,9 @@ def main(raw, out):
     kpis = [
         kpi("otd", "Ketepatan Waktu Kirim (OTD)", "tepat_waktu", "%", 90, "naik", 1, 100,
             "Persentase pengiriman yang tiba sebelum atau tepat pada jadwal."),
-        kpi("rev_km", "Pendapatan per km", "pendapatan_per_km", "USD/km", None, "naik", 2, 1,
+        kpi("rev_km", "Pendapatan per km", "pendapatan_per_km", "$/km", None, "naik", 2, 1,
             "Total pendapatan (tarif + fuel surcharge + biaya tambahan) dibagi jarak tempuh."),
-        kpi("fuel_km", "Biaya BBM per km", "bbm_per_km", "USD/km", None, "turun", 3, 1,
+        kpi("fuel_km", "Biaya BBM per km", "bbm_per_km", "$/km", None, "turun", 3, 1,
             "Total pembelian BBM dibagi jarak tempuh."),
         kpi("kml", "Efisiensi BBM armada", "kml", "km/L", None, "naik", 2, 1,
             "Rata-rata efisiensi bahan bakar per perjalanan (dikonversi dari MPG)."),
@@ -621,7 +621,7 @@ def main(raw, out):
             "alasan": f"Efisiensi {fdec(row.kml, 2)} km/L, jauh di bawah median armada {fdec(med, 2)} km/L (skor z {fdec(row.z, 1)}). "
                       f"Downtime perawatan {0 if pd.isna(row.downtime) else row.downtime:.0f} jam.",
             "tindakan": "Jadwalkan pemeriksaan injektor, ban, dan aerodinamika; pertimbangkan penggantian unit jika umur sudah tinggi.",
-            "dampak": f"Potensi hemat ±USD {idr(row.biaya_berlebih_per_tahun)} per tahun",
+            "dampak": f"Potensi hemat ±${idr(row.biaya_berlebih_per_tahun)} per tahun",
             "skor": float(row.biaya_berlebih_per_tahun / 200)})
     q = route_perf["pendapatan_per_km"].quantile(0.2)
     medr = route_perf["pendapatan_per_km"].median()
@@ -631,9 +631,9 @@ def main(raw, out):
         recs.append({
             "kategori": "Harga & margin", "target": row.label,
             "judul": f"Tinjau ulang tarif rute {row.label}",
-            "alasan": f"Pendapatan USD {fdec(row.pendapatan_per_km, 2)}/km, di bawah median USD {fdec(medr, 2)}/km; biaya BBM USD {fdec(row.bbm_per_km, 3)}/km.",
+            "alasan": f"Pendapatan ${fdec(row.pendapatan_per_km, 2)}/km, di bawah median ${fdec(medr, 2)}/km; biaya BBM ${fdec(row.bbm_per_km, 3)}/km.",
             "tindakan": "Negosiasikan tarif dasar atau fuel surcharge, atau gabungkan muatan balik agar truk tidak kosong.",
-            "dampak": f"Potensi tambahan ±USD {idr(gain)} per tahun",
+            "dampak": f"Potensi tambahan ±${idr(gain)} per tahun",
             "skor": float(gain / 300)})
     peak = max(forecast["prediksi"], key=lambda x: x["prediksi"])
     loads_per_truck = mon.loc[last_m, "muatan"] / max(1, act_trucks.loc[last_m])
@@ -692,7 +692,7 @@ def main(raw, out):
             "dibuat": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "periode": {"dari": start.strftime("%Y-%m-%d"), "sampai": end.strftime("%Y-%m-%d")},
             "bulan_kpi": last_m, "bulan_pembanding": prev_m,
-            "satuan": "Jarak dikonversi dari mil ke km, berat dari lb ke kg, BBM dari galon ke liter. Uang dalam USD sesuai dataset.",
+            "satuan": "Jarak dikonversi dari mil ke km, berat dari lb ke kg, BBM dari galon ke liter. Uang dalam dolar AS ($) sesuai dataset.",
         },
         "overview": overview, "kpi": kpis, "visualisasi": viz, "monitoring": monitoring,
         "analisis": {"prediksi_telat": delay_model, "peramalan": forecast, "anomali_bbm": mpg_anom,

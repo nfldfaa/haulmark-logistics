@@ -11,6 +11,13 @@ import { DataTable, uniq } from "../table";
 
 type Tab = "telat" | "ramal" | "bbm" | "klaster";
 
+/* Pecah nama klaster sebelum kata terakhir supaya judul kartu selalu dua baris */
+function twoLines(name: string) {
+  const w = String(name).split(" ");
+  if (w.length < 2) return name;
+  return <>{w.slice(0, -1).join(" ")}<br />{w[w.length - 1]}</>;
+}
+
 export default function Analisis() {
   const { data } = useData();
   const [tab, setTab] = useState<Tab>("telat");
@@ -147,6 +154,8 @@ function Telat({ a }: { a: any }) {
           rowKey={(r: any) => r.route_id}
           search={(r: any) => r.rute}
           searchLabel="Cari rute atau kota"
+          wideSearch
+          pageSize={10}
           filters={[
             { label: "Tingkat risiko", options: [{ value: "kritis", label: "Tinggi" }, { value: "waspada", label: "Sedang" }, { value: "aman", label: "Rendah" }], test: (r: any, v) => lvlOf(r) === v },
             { label: "Jarak", options: JARAK_OPTS, test: (r: any, v) => jarakOf(r.jarak_km) === v },
@@ -275,7 +284,7 @@ function Bbm({ a }: { a: any }) {
           <span className="d">Sebaran (MAD) {num(a.mad_kml, 3)} km/L</span>
         </Stat>
         <Stat label="Biaya BBM berlebih per tahun" value={usd(anomalies.reduce((s: number, t: any) => s + (t.biaya_berlebih_per_tahun || 0), 0))} icon={<TrendUpIcon size={18} weight="bold" />}>
-          <span className="d">Harga rata-rata USD {num(a.harga_bbm_usd_per_liter, 3)}/L</span>
+          <span className="d">Harga rata-rata ${num(a.harga_bbm_usd_per_liter, 3)}/L</span>
         </Stat>
       </div>
       <Panel title="25 truk dengan efisiensi terendah" sub="Kilometer per liter" icon={<GasPumpIcon size={18} />}
@@ -317,7 +326,7 @@ function Bbm({ a }: { a: any }) {
             searchLabel="Cari truk"
             filters={[
               { label: "Umur truk", options: [{ value: "muda", label: "≤ 5 tahun" }, { value: "tua", label: "> 5 tahun" }], test: (t: any, v) => (v === "tua") === (t.umur > 5) },
-              { label: "Biaya berlebih", options: [{ value: "besar", label: "≥ USD 5.000/th" }, { value: "kecil", label: "< USD 5.000/th" }], test: (t: any, v) => (v === "besar") === (t.biaya_berlebih_per_tahun >= 5000) },
+              { label: "Biaya berlebih", options: [{ value: "besar", label: "≥ $5.000/th" }, { value: "kecil", label: "< $5.000/th" }], test: (t: any, v) => (v === "besar") === (t.biaya_berlebih_per_tahun >= 5000) },
             ]}
             cols={[
               { key: "truk", label: "Truk", sort: (t: any) => t.truk, render: (t: any) => <b>{t.truk}</b> },
@@ -353,8 +362,8 @@ function Klaster({ a }: { a: any }) {
               <span className="lbl">{k.jumlah_rute} rute</span>
               <span className="ic"><TreeStructureIcon size={18} weight="bold" /></span>
             </div>
-            <span className="v" style={{ fontSize: 20 }}>{k.nama}</span>
-            <span className="d">{num(k.jarak_km)} km · {num(k.tepat_waktu_pct, 0)}% tepat · USD {num(k.pendapatan_per_km, 2)}/km</span>
+            <span className="v seg-title">{twoLines(k.nama)}</span>
+            <span className="d">{num(k.jarak_km)} km · {num(k.tepat_waktu_pct, 0)}% tepat · ${num(k.pendapatan_per_km, 2)}/km</span>
           </button>
         ))}
       </div>

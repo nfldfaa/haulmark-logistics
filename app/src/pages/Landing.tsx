@@ -228,7 +228,7 @@ export default function Landing() {
                 <span className="hl">Muatan</span>, <span className="hl">rute</span>, <span className="hl">armada</span>. Satu dataset, bukan tiga spreadsheet.
               </h2>
               <p className="quote-line blue" style={{ maxWidth: 620, marginTop: 28 }}>
-                Sumber: Logistics Operations Database di Kaggle, data operasional perusahaan truk selama tiga tahun. Jarak, berat, dan BBM kami konversi ke km, kg, dan liter; nilai uang tetap USD sesuai dataset.
+                Sumber: Logistics Operations Database di Kaggle, data operasional perusahaan truk selama tiga tahun. Jarak, berat, dan BBM kami konversi ke km, kg, dan liter; nilai uang tetap dalam dolar AS ($) sesuai dataset.
               </p>
             </div>
           </div>

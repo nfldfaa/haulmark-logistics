@@ -64,6 +64,8 @@ export default function Monitoring() {
           rowKey={(r: any) => r.trip}
           search={(r: any) => `${r.trip} ${r.rute} ${r.truk} ${r.sopir ?? ""} ${r.jenis}`}
           searchLabel="Cari trip, rute, truk, sopir"
+          wideSearch
+          pageSize={10}
           filters={[
             { label: "Status", options: [{ value: "Tepat waktu", label: "Tepat waktu" }, { value: "Terlambat", label: "Terlambat" }], test: (r: any, v) => r.status === v },
             { label: "Jenis", options: uniq(m.pengiriman_terbaru, (r: any) => r.jenis), test: (r: any, v) => r.jenis === v },

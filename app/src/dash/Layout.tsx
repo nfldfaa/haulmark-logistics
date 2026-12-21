@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { auth, Loading, monthName, ThemeButton, useData, useTheme } from "../lib";
 import { QuickActions, SourceNotice } from "./Assist";
+import { Boundary } from "../boundary";
 import { Brand } from "../pages/Landing";
 
 type Item = { to: string; label: string; full: string; icon: (active: boolean) => ReactNode };
@@ -100,7 +101,7 @@ export default function Layout() {
           </div>
         </header>
         <main className="content" id="isi">
-          {data ? <Outlet /> : <Loading />}
+          {data ? <Boundary resetKey={loc.pathname}><Outlet /></Boundary> : <Loading />}
         </main>
       </div>
       {data && <QuickActions />}

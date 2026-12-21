@@ -89,7 +89,7 @@ export default function Monitoring() {
       <div className="grid g2">
         <Panel title="Posisi terakhir armada" sub="Dari event muat/bongkar terakhir tiap truk" icon={<MapPinIcon size={18} />} note="Dataset tidak memuat GPS, jadi posisi diambil dari lokasi event terakhir setiap truk.">
           <DataTable
-            pageSize={13}
+            pageSize={12}
             rows={m.posisi_armada}
             rowKey={(p: any) => p.truk}
             search={(p: any) => `${p.truk} ${p.kota} ${p.state}`}

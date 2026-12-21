@@ -668,10 +668,13 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
 }
 .qa-fan button { display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 0; cursor: pointer; white-space: nowrap; color: inherit; }
 .qa-label { font-size: 13.5px; font-weight: 500; padding: 8px 14px; border-radius: 999px; transition: background .15s, color .15s; }
+/* label lebih pekat supaya teks halaman di belakang tidak ikut terbaca */
+.qa-label.qa-glass { background: linear-gradient(150deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .8)); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.app[data-theme="dark"] .qa-label.qa-glass { background: linear-gradient(150deg, rgba(48, 48, 54, .92), rgba(28, 28, 32, .86)); }
 .qa-tile { position: relative; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 18px; overflow: hidden; transition: transform .2s cubic-bezier(.3, 1.3, .5, 1); }
 .qa-tile svg { color: var(--glass-ink); }
 .qa-fan button:hover .qa-tile, .qa-fan button:focus-visible .qa-tile { transform: scale(1.08); }
-.qa-fan button:hover .qa-label, .qa-fan button:focus-visible .qa-label { background: var(--accent); border-color: var(--accent); color: #fff; }
+.app .qa-fan button:hover .qa-label.qa-glass, .app .qa-fan button:focus-visible .qa-label.qa-glass { background: var(--accent); border-color: var(--accent); color: #fff; }
 .qa-fan button:focus-visible { outline: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .qa-glass { background: var(--surface); color: var(--text); }
@@ -803,7 +806,7 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
 .mm-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: #3a3a3a; }
 .mm-flow li { container-type: inline-size; background: var(--band); color: #fff; padding: 20px 18px 22px; min-height: 210px; position: relative; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .mm-flow li:last-child { background: var(--accent); }
-.mm-flow .ghost { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 64px; line-height: 1; color: #3d3d3d; margin-bottom: auto; }
+.mm-flow .ghost { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 64px; line-height: 1; color: #3d3d3d; margin-bottom: 14px; }
 .mm-flow li:last-child .ghost { color: rgba(255, 255, 255, .3); }
 .mm-flow b { font-family: var(--display); font-stretch: 125%; font-weight: 800; text-transform: uppercase; font-size: min(15px, 7.4cqi); white-space: nowrap; letter-spacing: .01em; }
 .mm-flow p { margin: 0; font-size: 12.5px; color: #b8b8b8; line-height: 1.5; }

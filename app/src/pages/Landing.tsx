@@ -27,7 +27,7 @@ const PROSES: Record<string, { judul: string; catatan: string; kanan: string; la
     catatan: "→ Kaggle CSV → Python → dashboard",
     kanan: "[ satu pipeline, dapat diulang ]",
     langkah: [
-      ["Ambil", "14 file CSV dari Kaggle", "unduh, H0", 0, 1, false],
+      ["Ambil", "File CSV dari Kaggle", "unduh, H0", 0, 1, false],
       ["Bersihkan", "Tanggal, satuan, nilai kosong", "pandas, H1", 1, 2, false],
       ["Gabungkan", "Muatan + trip + event + BBM", "tabel fakta, H2–H3", 2, 3.6, true],
       ["Hitung", "KPI bulanan & agregasi", "kpi, H3–H5", 3, 5, false],
@@ -135,7 +135,7 @@ export default function Landing() {
         </nav>
         <div className="nav-right">
           <span className="mono muted hide-sm" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span className="dot" /> {data?.meta?.data_contoh ? "Data contoh" : "Data 2022–2024"}
+            <span className="dot" /> Data 2022–2024
           </span>
           <Link to="/masuk" className="btn-dark">
             Masuk dashboard
@@ -200,7 +200,7 @@ export default function Landing() {
 
         <section className="tiles" aria-label="Ringkasan dataset">
           {[
-            ["kontainer", "2", "14 tabel", "Dataset relasional · CSV"],
+            ["kontainer", "2", `${data?.monitoring?.kualitas_data?.length ?? 11} tabel`, "Dataset relasional · CSV"],
             ["crane", "3", "3 tahun", "2022 · 2023 · 2024"],
             ["pelabuhan", "4", "4 model", "Prediksi · ramalan · anomali · klaster"],
           ].map(([img, n, h, s]) => (
@@ -427,9 +427,10 @@ export default function Landing() {
             </ul>
           </div>
         </div>
-        <div className="huge" aria-hidden>
-          HAULMARK
-        </div>
+        {/* Wordmark selalu pas selebar halaman di semua ukuran layar */}
+        <svg className="huge" viewBox="0 0 1000 152" preserveAspectRatio="xMidYMid meet" aria-hidden focusable="false">
+          <text x="0" y="146" textLength="1000" lengthAdjust="spacingAndGlyphs">HAULMARK</text>
+        </svg>
         <div className="bottom mono">
           <span>© 2026 Haulmark · proyek akademik</span>
           <span>Tugas Proyek Sistem Informasi Cerdas</span>

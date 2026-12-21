@@ -230,7 +230,8 @@ img { display: block; max-width: 100%; }
 .footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding-top: 36px; gap: 20px; }
 .footer .cols ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
 .footer .cols a { text-decoration: none; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
-.footer .huge { font-family: var(--display); font-stretch: 125%; font-weight: 900; color: var(--hero-ghost); text-align: center; font-size: clamp(60px, 15.5vw, 230px); line-height: 1; margin: 110px 0 40px; letter-spacing: -0.02em; user-select: none; }
+.footer .huge { display: block; width: 100%; height: auto; margin: clamp(48px, 8vw, 110px) 0 clamp(20px, 3vw, 40px); overflow: visible; user-select: none; pointer-events: none; }
+.footer .huge text { font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 200px; fill: var(--hero-ghost); }
 .footer .bottom { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 18px; gap: 12px; flex-wrap: wrap; }
 
 /* ---------- login ---------- */

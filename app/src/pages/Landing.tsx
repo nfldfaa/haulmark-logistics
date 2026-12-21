@@ -520,7 +520,7 @@ function CekRute() {
         </div>
         <div className="field full" aria-live="polite">
           <label>Hasil</label>
-          <div style={{ background: "var(--panel)", padding: "16px", minHeight: 90 }}>
+          <div className="field-out">
             {hasil ? (
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
                 <div>
@@ -538,7 +538,7 @@ function CekRute() {
           <button className="btn block" type="submit" disabled={!sim}>
             › Cek risiko rute
           </button>
-          <p className="mono muted desc" style={{ marginTop: 12 }}>
+          <p className="mono muted" style={{ marginTop: 12 }}>
             Dihitung di browser Anda. Tidak ada data yang dikirim ke mana pun.
           </p>
         </div>

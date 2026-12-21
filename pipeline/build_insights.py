@@ -92,6 +92,11 @@ DAYS_ID = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
 LOAD_TYPE_ID = {"Dry Van": "Dry Van (kering)", "Refrigerated": "Refrigerated (berpendingin)", "Flatbed": "Flatbed (terbuka)"}
 
 
+
+def idr(v: float) -> str:
+    """Angka bulat dengan pemisah ribuan gaya Indonesia (titik)."""
+    return f"{v:,.0f}".replace(",", ".")
+
 def load_table(raw, name, quality):
     path = os.path.join(raw, f"{name}.csv")
     if not os.path.exists(path):
@@ -361,7 +366,8 @@ def main(raw, out):
     }
 
     # ---------------------------------------------------------------- monitoring
-    recent = dv.sort_values("actual", ascending=False).head(60)
+    # hanya kiriman yang sudah tiba sampai akhir periode data, supaya sesuai jendela pemantauan
+    recent = dv[dv["actual"] < pd.Timestamp(end).normalize() + pd.Timedelta(days=1)].sort_values("actual", ascending=False).head(60)
     recent_rows = [{
         "trip": row.trip_id, "rute": row.label, "truk": str(row.unit), "sopir": row.driver_id,
         "jenis": str(row.load_type), "jadwal": row.scheduled.strftime("%Y-%m-%d %H:%M"),
@@ -601,7 +607,7 @@ def main(raw, out):
             "alasan": f"Efisiensi {row.kml:.2f} km/L, jauh di bawah median armada {med:.2f} km/L (z = {row.z:.1f}). "
                       f"Downtime perawatan {0 if pd.isna(row.downtime) else row.downtime:.0f} jam.",
             "tindakan": "Jadwalkan pemeriksaan injektor, ban, dan aerodinamika; pertimbangkan penggantian unit jika umur sudah tinggi.",
-            "dampak": f"Potensi hemat ±USD {row.biaya_berlebih_per_tahun:,.0f} per tahun",
+            "dampak": f"Potensi hemat ±USD {idr(row.biaya_berlebih_per_tahun)} per tahun",
             "skor": float(row.biaya_berlebih_per_tahun / 200)})
     q = route_perf["pendapatan_per_km"].quantile(0.2)
     medr = route_perf["pendapatan_per_km"].median()
@@ -613,7 +619,7 @@ def main(raw, out):
             "judul": f"Tinjau ulang tarif rute {row.label}",
             "alasan": f"Pendapatan USD {row.pendapatan_per_km:.2f}/km, di bawah median USD {medr:.2f}/km; biaya BBM USD {row.bbm_per_km:.3f}/km.",
             "tindakan": "Negosiasikan tarif dasar atau fuel surcharge, atau gabungkan muatan balik agar truk tidak kosong.",
-            "dampak": f"Potensi tambahan ±USD {gain:,.0f} per tahun",
+            "dampak": f"Potensi tambahan ±USD {idr(gain)} per tahun",
             "skor": float(gain / 300)})
     peak = max(forecast["prediksi"], key=lambda x: x["prediksi"])
     loads_per_truck = mon.loc[last_m, "muatan"] / max(1, act_trucks.loc[last_m])

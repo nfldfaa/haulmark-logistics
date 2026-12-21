@@ -6,6 +6,10 @@ import { Badge, num, PageHead, Panel, Stat, useData } from "../lib";
 import { DataTable, uniq } from "../table";
 import { TABEL } from "./catalog";
 
+const UNIT: Record<string, string> = { Active: "Aktif", Maintenance: "Perawatan", Inactive: "Nonaktif" };
+const unitLabel = (v: string) => UNIT[v] ?? v;
+const tgl = (s: string) => new Date(`${s}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
 export default function Monitoring() {
   const { data } = useData();
   const m = data.monitoring;
@@ -20,7 +24,7 @@ export default function Monitoring() {
         icon={<PulseIcon size={14} weight="fill" />}
         kicker="Data Monitoring"
         judul="Monitoring data"
-        desc={`Pengiriman terbaru, posisi terakhir armada, peringatan, dan kesehatan data. Jendela pemantauan ${w.dari} s.d. ${w.sampai}.`}
+        desc={`Pengiriman terbaru, posisi terakhir armada, peringatan, dan kesehatan data. Jendela pemantauan ${tgl(w.dari)} sampai ${tgl(w.sampai)}.`}
       />
       <div className="grid g4">
         <Stat label="Pengiriman 30 hari" value={num(w.pengiriman)} icon={<PackageIcon size={18} weight="bold" />}>
@@ -30,7 +34,7 @@ export default function Monitoring() {
           <span className="d">Dari daftar pengiriman terbaru</span>
         </Stat>
         <Stat label="Armada" value={num(fleet)} unit="truk" icon={<TruckIcon size={18} weight="bold" />}>
-          <span className="d">{m.status_armada.map((s: any) => `${s.status} ${s.jumlah}`).join(" · ")}</span>
+          <span className="d">{m.status_armada.map((s: any) => `${unitLabel(s.status)} ${s.jumlah}`).join(" · ")}</span>
         </Stat>
         <Stat label="Relasi data bermasalah" value={num(orphanTotal)} unit="baris" icon={<LinkIcon size={18} weight="bold" />}>
           <span className="d">{orphanTotal ? "Perlu dicek sebelum analisis" : "Semua relasi antartabel utuh"}</span>
@@ -90,7 +94,7 @@ export default function Monitoring() {
             search={(p: any) => `${p.truk} ${p.kota} ${p.state}`}
             searchLabel="Cari truk atau kota"
             filters={[
-              { label: "Status unit", options: uniq(m.posisi_armada, (p: any) => p.status_unit), test: (p: any, v) => p.status_unit === v },
+              { label: "Status unit", options: uniq(m.posisi_armada, (p: any) => p.status_unit).map((o) => ({ ...o, label: unitLabel(o.value) })), test: (p: any, v) => p.status_unit === v },
               { label: "Negara bagian", options: uniq(m.posisi_armada, (p: any) => p.state), test: (p: any, v) => p.state === v },
               { label: "Aktivitas", options: [{ value: "Pickup", label: "Muat" }, { value: "Delivery", label: "Bongkar" }], test: (p: any, v) => p.aktivitas === v },
             ]}
@@ -99,7 +103,7 @@ export default function Monitoring() {
               { key: "lokasi", label: "Lokasi", nowrap: true, sort: (p: any) => p.kota, render: (p: any) => `${p.kota}, ${p.state}` },
               { key: "akt", label: "Aktivitas", render: (p: any) => (p.aktivitas === "Delivery" ? "Bongkar" : p.aktivitas === "Pickup" ? "Muat" : p.aktivitas) },
               { key: "waktu", label: "Waktu", nowrap: true, sort: (p: any) => p.waktu },
-              { key: "status", label: "Status", sort: (p: any) => p.status_unit, render: (p: any) => <Badge status={/active/i.test(p.status_unit) ? "aman" : /maint/i.test(p.status_unit) ? "waspada" : "info"}>{p.status_unit}</Badge> },
+              { key: "status", label: "Status", sort: (p: any) => p.status_unit, render: (p: any) => <Badge status={/active/i.test(p.status_unit) ? "aman" : /maint/i.test(p.status_unit) ? "waspada" : "info"}>{unitLabel(p.status_unit)}</Badge> },
             ]}
           />
         </Panel>

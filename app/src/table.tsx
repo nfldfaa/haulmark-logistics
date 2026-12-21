@@ -58,13 +58,16 @@ export function DataTable<T>({
     return r;
   }, [rows, q, fv, sortBy, cols, filters, search]);
 
+  // Hanya tampilkan pilihan yang benar-benar ada datanya; filter dengan kurang dari 2 pilihan disembunyikan
+  const opts = useMemo(() => filters.map((f) => f.options.filter((o) => rows.some((r) => f.test(r, o.value)))), [filters, rows]);
+  const shown = filters.map((_, i) => opts[i].length > 1);
   const active = !!q || fv.some(Boolean);
   const toggleSort = (key: string) =>
     setSortBy((s) => (!s || s.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null));
 
   return (
     <div className={`dt ${fill ? "fill" : ""}`}>
-      {(search || filters.length > 0) && (
+      {(search || shown.some(Boolean)) && (
         <div className="dt-bar">
           {search && (
             <label className="dt-search">
@@ -75,12 +78,12 @@ export function DataTable<T>({
               )}
             </label>
           )}
-          {filters.map((f, i) => (
+          {filters.map((f, i) => shown[i] && (
             <label key={f.label} className="dt-filter">
               <span>{f.label}</span>
               <select value={fv[i]} onChange={(e) => setFv((v) => v.map((x, j) => (j === i ? e.target.value : x)))} aria-label={f.label}>
                 <option value="">{f.all ?? "Semua"}</option>
-                {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {opts[i].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </label>
           ))}

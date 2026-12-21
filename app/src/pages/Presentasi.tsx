@@ -78,6 +78,13 @@ const twoLines = (t: string) => {
   return w.length < 2 ? t : <>{w.slice(0, -1).join(" ")}<br />{w[w.length - 1]}</>;
 };
 
+/* Anggota kelompok yang mengerjakan proyek */
+const TIM: [string, string][] = [
+  ["Daffa Naufal A.", "A12.2023.07078"],
+  ["Indra Haryana", "A12.2023.07083"],
+  ["M. Vicky N. A.", "A12.2023.07069"],
+];
+
 const H = ({ a, b }: { a: string; b: string }) => (
   <h2 className="display s-h">{a} <span className="hl">{b}</span></h2>
 );
@@ -98,10 +105,15 @@ function build(d: any): Slide[] {
     {
       k: "Pembuka",
       body: (
-        <div className="s-cover">
+        <div className="s-cover open">
           <div className="bracket">[ Tugas proyek · Sistem Informasi Cerdas ]</div>
           <h1 className="display">Intelligent <span className="hl">Logistics</span> Dashboard</h1>
           <p>Dashboard cerdas untuk memantau, menganalisis, dan memberi rekomendasi operasi armada truk, dibangun dari Logistics Operations Database (Kaggle).</p>
+          <div className="s-team" aria-label="Anggota kelompok">
+            {TIM.map(([nama, nim]) => (
+              <div key={nim}><b>{nama}</b><span>{nim}</span></div>
+            ))}
+          </div>
           <div className="s-meta">
             <span>Periode data {monthName(d.meta.periode.dari.slice(0, 7))} – {monthName(d.meta.periode.sampai.slice(0, 7))}</span>
             <span>Tekan → untuk lanjut</span>

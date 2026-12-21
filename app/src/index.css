@@ -910,3 +910,14 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
 /* Slide empat metode: judul dua baris, deskripsi tiga baris, semua kartu sejajar */
 .s-methods h4 { min-height: 2.2em; }
 .s-methods p { height: 4.5em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Slide pembuka: semua rata tengah, dengan anggota kelompok */
+.s-cover.open { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.s-cover.open h1 { font-size: 6.4cqw; margin: 1.6cqw 0 1.8cqw; }
+.s-cover.open p { margin: 0 auto; max-width: 58cqw; }
+.s-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 66cqw); margin-top: 3cqw; border: 1px solid var(--line); }
+.s-team > div { display: flex; flex-direction: column; align-items: center; gap: .5cqw; padding: 1.3cqw 1cqw; }
+.s-team > div + div { border-left: 1px solid var(--line); }
+.s-team b { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 1.45cqw; text-transform: uppercase; }
+.s-team span { font-family: var(--mono); font-size: 1.05cqw; letter-spacing: .06em; color: var(--text-3); }
+.s-cover.open .s-meta { justify-content: center; gap: 4cqw; width: min(100%, 66cqw); margin-top: 2.4cqw; }

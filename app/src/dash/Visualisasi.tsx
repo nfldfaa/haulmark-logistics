@@ -151,7 +151,7 @@ export default function Visualisasi() {
           </div>
           <div className="chart" style={{ minHeight: 150 }}>
             <ResponsiveContainer>
-              <BarChart data={v.distribusi_telat} margin={{ top: 4, right: 0, left: -24, bottom: 0 }}>
+              <BarChart data={v.distribusi_telat} margin={{ top: 4, right: 0, left: -12, bottom: 0 }}>
                 <XAxis dataKey="rentang" tick={{ ...c.AX, fontSize: 9.5 }} tickLine={false} interval={0} axisLine={c.axisLine} tickFormatter={shortRange} />
                 <YAxis tick={c.AX} tickLine={false} axisLine={false} tickFormatter={(x: number) => num(x)} />
                 <Tooltip content={<Tip fmt={(x: number) => `${num(x)} pengiriman`} />} cursor={{ fill: c.cursor }} />

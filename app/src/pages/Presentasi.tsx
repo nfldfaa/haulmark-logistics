@@ -183,12 +183,12 @@ function build(d: any): Slide[] {
           <H a="Enam komponen" b="dashboard" />
           <div className="s-cards c3 s-icons">
             {[
-              [<SquaresFourIcon size={26} />, "Ringkasan", "Kondisi bulan ini vs bulan lalu dan tren 3 tahun."],
-              [<GaugeIcon size={26} />, "Monitoring KPI", `8 KPI bertarget, ${ok} sesuai target.`],
-              [<ChartBarIcon size={26} />, "Visualisasi", "Pola pendapatan, keterlambatan, rute, dan BBM."],
-              [<PulseIcon size={26} />, "Monitoring data", "Pengiriman terbaru, posisi armada, kualitas data."],
-              [<BrainIcon size={26} />, "Analisis cerdas", "Prediksi, peramalan, anomali, dan klaster."],
-              [<LightbulbIcon size={26} />, "Rekomendasi", `${d.rekomendasi.length} tindakan berskor dan simulasi what-if.`],
+              [<SquaresFourIcon size={26} />, "Ringkasan", "Kondisi bulan ini dibanding bulan lalu, tren tiga tahun, dan tindakan paling mendesak."],
+              [<GaugeIcon size={26} />, "Monitoring KPI", `Delapan KPI dengan target dan tren bulanan, ${ok} di antaranya sudah sesuai target.`],
+              [<ChartBarIcon size={26} />, "Visualisasi", "Pola pendapatan, keterlambatan, rute, pelanggan, dan harga BBM dalam grafik."],
+              [<PulseIcon size={26} />, "Monitoring data", "Pengiriman terbaru, posisi terakhir armada, peringatan, dan kualitas data."],
+              [<BrainIcon size={26} />, "Analisis cerdas", "Prediksi telat, peramalan volume, deteksi anomali BBM, dan klaster rute."],
+              [<LightbulbIcon size={26} />, "Rekomendasi", `${d.rekomendasi.length} tindakan berskor lengkap dengan dampaknya, plus simulasi what-if.`],
             ].map(([ic, t, p]) => (
               <div key={String(t)}><span className="ic">{ic}</span><h4>{t}</h4><p>{p}</p></div>
             ))}

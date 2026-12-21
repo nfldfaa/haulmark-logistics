@@ -921,3 +921,6 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
 .s-team b { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 1.45cqw; text-transform: uppercase; }
 .s-team span { font-family: var(--mono); font-size: 1.05cqw; letter-spacing: .06em; color: var(--text-3); }
 .s-cover.open .s-meta { justify-content: center; gap: 4cqw; width: min(100%, 66cqw); margin-top: 2.4cqw; }
+
+/* Slide enam komponen: deskripsi tepat dua baris di semua kartu */
+.s-icons p { height: 3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

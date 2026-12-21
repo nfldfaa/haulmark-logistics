@@ -7,6 +7,7 @@ import {
   BrainIcon, ChartLineUpIcon, CrosshairIcon, GasPumpIcon, GraphIcon, InfoIcon, ListNumbersIcon, ScalesIcon, TargetIcon, TrendUpIcon, TreeStructureIcon,
 } from "@phosphor-icons/react";
 import { Badge, Legend, num, PageHead, Panel, Seg, Stat, Tip, usd, useChart, useData } from "../lib";
+import { DataTable } from "../table";
 
 type Tab = "telat" | "ramal" | "bbm" | "klaster";
 
@@ -53,8 +54,7 @@ function Telat({ a }: { a: any }) {
   const m = a.metrik;
   const cm = a.matriks_konfusi;
   const coef = a.koefisien;
-  const [showAll, setShowAll] = useState(false);
-  const routes = showAll ? a.risiko_rute : a.risiko_rute.slice(0, 10);
+  const routes = a.risiko_rute;
   const total = cm.tn + cm.fp + cm.fn + cm.tp;
   const cellStyle = (v: number, good: boolean) => ({
     background: good ? "var(--good-soft)" : "var(--bad-soft)",
@@ -74,8 +74,8 @@ function Telat({ a }: { a: any }) {
         <Stat label="Presisi · recall" value={`${num(m.presisi, 0)} · ${num(m.recall, 0)}`} unit="%" icon={<ScalesIcon size={18} weight="bold" />}>
           <span className="d">F1 {num(m.f1, 1)}% pada ambang {m.ambang}</span>
         </Stat>
-        <Stat label="Data uji" value={num(a.data_uji.n)} unit="kiriman" icon={<ListNumbersIcon size={18} weight="bold" />}>
-          <span className="d">Tahun {a.data_uji.dari.slice(0, 4)} · dilatih pada {num(a.data_latih.n)} kiriman {a.data_latih.dari.slice(0, 4)}–{a.data_latih.sampai.slice(0, 4)}</span>
+        <Stat label={`Data uji ${a.data_uji.dari.slice(0, 4)}`} value={num(a.data_uji.n)} unit="kiriman" icon={<ListNumbersIcon size={18} weight="bold" />}>
+          <span className="d">dilatih pada {num(a.data_latih.n)} kiriman {a.data_latih.dari.slice(0, 4)}–{a.data_latih.sampai.slice(0, 4)}</span>
         </Stat>
       </div>
 
@@ -141,32 +141,30 @@ function Telat({ a }: { a: any }) {
       </div>
 
       <Panel title="Risiko keterlambatan per rute" sub={`Rata-rata prediksi pada data uji · ${a.risiko_rute.length} rute`} icon={<TargetIcon size={18} />}
-        right={<button className="btn-s" onClick={() => setShowAll(!showAll)}>{showAll ? "Tampilkan 10 teratas" : `Tampilkan semua ${a.risiko_rute.length} rute`}</button>}>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead><tr><th>Rute</th><th className="num">Jarak</th><th className="num">Pengiriman</th><th>Prediksi telat</th><th className="num">Aktual</th><th>Tingkat</th></tr></thead>
-            <tbody>
-              {routes.map((r: any) => {
-                const lvl = r.prediksi_pct >= 60 ? "kritis" : r.prediksi_pct >= 40 ? "waspada" : "aman";
-                return (
-                  <tr key={r.route_id}>
-                    <td style={{ whiteSpace: "nowrap" }}>{r.rute}</td>
-                    <td className="num">{num(r.jarak_km)} km</td>
-                    <td className="num">{num(r.pengiriman)}</td>
-                    <td style={{ minWidth: 160 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <div className="meter" style={{ flex: 1 }}><i style={{ width: `${r.prediksi_pct}%`, background: `var(--${lvl === "kritis" ? "bad" : lvl === "waspada" ? "warn" : "good"})` }} /></div>
-                        <b style={{ minWidth: 44, textAlign: "right" }}>{num(r.prediksi_pct, 1)}%</b>
-                      </div>
-                    </td>
-                    <td className="num">{num(r.aktual_pct, 1)}%</td>
-                    <td><Badge status={lvl}>{lvl === "kritis" ? "Tinggi" : lvl === "waspada" ? "Sedang" : "Rendah"}</Badge></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+>
+        <DataTable
+          rows={routes}
+          rowKey={(r: any) => r.route_id}
+          search={(r: any) => r.rute}
+          searchLabel="Cari rute atau kota"
+          filters={[{ label: "Tingkat risiko", options: [{ value: "kritis", label: "Tinggi" }, { value: "waspada", label: "Sedang" }, { value: "aman", label: "Rendah" }], test: (r: any, v) => lvlOf(r) === v }]}
+          cols={[
+            { key: "rute", label: "Rute", nowrap: true, sort: (r: any) => r.rute },
+            { key: "jarak", label: "Jarak", num: true, sort: (r: any) => r.jarak_km, render: (r: any) => `${num(r.jarak_km)} km` },
+            { key: "n", label: "Pengiriman", num: true, sort: (r: any) => r.pengiriman, render: (r: any) => num(r.pengiriman) },
+            { key: "pred", label: "Prediksi telat", sort: (r: any) => r.prediksi_pct, width: 200, render: (r: any) => {
+              const lvl = lvlOf(r);
+              return (
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div className="meter" style={{ flex: 1 }}><i style={{ width: `${r.prediksi_pct}%`, background: `var(--${lvl === "kritis" ? "bad" : lvl === "waspada" ? "warn" : "good"})` }} /></div>
+                  <b style={{ minWidth: 44, textAlign: "right" }}>{num(r.prediksi_pct, 1)}%</b>
+                </div>
+              );
+            } },
+            { key: "akt", label: "Aktual", num: true, sort: (r: any) => r.aktual_pct, render: (r: any) => `${num(r.aktual_pct, 1)}%` },
+            { key: "lvl", label: "Tingkat", sort: (r: any) => r.prediksi_pct, render: (r: any) => { const l = lvlOf(r); return <Badge status={l}>{l === "kritis" ? "Tinggi" : l === "waspada" ? "Sedang" : "Rendah"}</Badge>; } },
+          ]}
+        />
       </Panel>
       <HowItWorks title={a.metode}>
         Setiap pengiriman diberi label <b>telat</b> jika waktu tiba aktual melewati jadwal. Model regresi logistik mempelajari hubungan label itu dengan jarak, berat, umur truk, pengalaman sopir, musim, hari keberangkatan, jenis muatan, tipe booking, dan riwayat telat rute.
@@ -176,6 +174,8 @@ function Telat({ a }: { a: any }) {
   );
 }
 
+const lvlOf = (r: any) => (r.prediksi_pct >= 60 ? "kritis" : r.prediksi_pct >= 40 ? "waspada" : "aman");
+
 function Ramal({ a }: { a: any }) {
   const c = useChart();
   const rows = useMemo(() => {
@@ -184,6 +184,7 @@ function Ramal({ a }: { a: any }) {
     const fc = a.prediksi.map((r: any) => ({ label: r.label, prediksi: r.prediksi, band: [r.bawah, r.atas] }));
     return [...act.slice(0, -1), { ...last, prediksi: last.aktual, band: [last.aktual, last.aktual] }, ...fc];
   }, [a]);
+  const fcAvg = a.prediksi.reduce((x: number, r: any) => x + r.prediksi, 0) / a.prediksi.length;
   return (
     <>
       <div className="grid g3">
@@ -231,16 +232,19 @@ function Ramal({ a }: { a: any }) {
       </Panel>
       <div className="grid g-1-2">
         <Panel title="Angka ramalan" sub="Enam bulan ke depan" icon={<ListNumbersIcon size={18} />}>
-          <div className="tbl-wrap" style={{ maxHeight: "none" }}>
-            <table className="tbl">
-              <thead><tr><th>Bulan</th><th className="num">Ramalan</th><th className="num">Rentang 95%</th></tr></thead>
-              <tbody>
-                {a.prediksi.map((r: any) => (
-                  <tr key={r.bulan}><td>{r.label}</td><td className="num"><b>{num(r.prediksi)}</b></td><td className="num">{num(r.bawah)}–{num(r.atas)}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            maxHeight="none"
+            rows={a.prediksi}
+            rowKey={(r: any) => r.bulan}
+            search={(r: any) => r.label}
+            searchLabel="Cari bulan"
+            filters={[{ label: "Ramalan", options: [{ value: "naik", label: "Di atas rata-rata" }, { value: "turun", label: "Di bawah rata-rata" }], test: (r: any, v) => (v === "naik") === (r.prediksi >= fcAvg) }]}
+            cols={[
+              { key: "label", label: "Bulan", sort: (r: any) => r.bulan },
+              { key: "pred", label: "Ramalan", num: true, sort: (r: any) => r.prediksi, render: (r: any) => <b>{num(r.prediksi)}</b> },
+              { key: "band", label: "Rentang 95%", num: true, render: (r: any) => `${num(r.bawah)}–${num(r.atas)}` },
+            ]}
+          />
         </Panel>
         <HowItWorks title={a.metode}>
           Jumlah muatan bulanan dimodelkan sebagai <b>tren linear + efek musiman tiap bulan</b>: muatan = a + b × urutan bulan + efek bulan (Januari sebagai acuan). Koefisien dicari dengan metode kuadrat terkecil.
@@ -299,19 +303,22 @@ function Bbm({ a }: { a: any }) {
       </Panel>
       <div className="grid g-2-1">
         <Panel title="Daftar truk anomali" sub="Urut dari paling boros" icon={<ListNumbersIcon size={18} />}>
-          <div className="tbl-wrap" style={{ maxHeight: "none" }}>
-            <table className="tbl">
-              <thead><tr><th>Truk</th><th className="num">km/L</th><th className="num">z</th><th className="num">Umur</th><th className="num">Downtime</th><th className="num">Biaya berlebih/th</th></tr></thead>
-              <tbody>
-                {anomalies.map((t: any) => (
-                  <tr key={t.truck_id}>
-                    <td><b>{t.truk}</b></td><td className="num">{num(t.kml, 2)}</td><td className="num">{num(t.z, 1)}</td>
-                    <td className="num">{t.umur} th</td><td className="num">{num(t.downtime_jam)} jam</td><td className="num">{usd(t.biaya_berlebih_per_tahun)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            maxHeight="none"
+            rows={anomalies}
+            rowKey={(t: any) => t.truck_id}
+            search={(t: any) => t.truk}
+            searchLabel="Cari truk"
+            filters={[{ label: "Umur truk", options: [{ value: "muda", label: "≤ 5 tahun" }, { value: "tua", label: "> 5 tahun" }], test: (t: any, v) => (v === "tua") === (t.umur > 5) }]}
+            cols={[
+              { key: "truk", label: "Truk", sort: (t: any) => t.truk, render: (t: any) => <b>{t.truk}</b> },
+              { key: "kml", label: "km/L", num: true, sort: (t: any) => t.kml, render: (t: any) => num(t.kml, 2) },
+              { key: "z", label: "z", num: true, sort: (t: any) => t.z, render: (t: any) => num(t.z, 1) },
+              { key: "umur", label: "Umur", num: true, sort: (t: any) => t.umur, render: (t: any) => `${t.umur} th` },
+              { key: "dt", label: "Downtime", num: true, sort: (t: any) => t.downtime_jam, render: (t: any) => `${num(t.downtime_jam)} jam` },
+              { key: "biaya", label: "Biaya berlebih/th", num: true, sort: (t: any) => t.biaya_berlebih_per_tahun, render: (t: any) => usd(t.biaya_berlebih_per_tahun) },
+            ]}
+          />
         </Panel>
         <HowItWorks title={a.metode}>
           Efisiensi rata-rata setiap truk dibandingkan dengan median armada, lalu selisihnya dibagi MAD (median simpangan absolut × 1,4826) agar tidak terpengaruh truk ekstrem. Truk dengan z ≤ −2,5 ditandai anomali.
@@ -369,16 +376,20 @@ function Klaster({ a }: { a: any }) {
           </div>
         </Panel>
         <Panel title={`Rute: ${sel}`} sub={`${inSel.length} rute dalam klaster ini`} icon={<ListNumbersIcon size={18} />}>
-          <div className="tbl-wrap" style={{ maxHeight: 340 }}>
-            <table className="tbl">
-              <thead><tr><th>Rute</th><th className="num">Jarak</th><th className="num">Tepat</th></tr></thead>
-              <tbody>
-                {inSel.map((r: any) => (
-                  <tr key={r.rute}><td>{r.rute}</td><td className="num">{num(r.jarak_km)}</td><td className="num">{num(r.tepat_waktu_pct, 0)}%</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            fill
+            maxHeight={260}
+            rows={inSel}
+            rowKey={(r: any) => r.rute}
+            search={(r: any) => r.rute}
+            searchLabel="Cari rute"
+            filters={[{ label: "Jarak", options: [{ value: "dekat", label: "< 1.500 km" }, { value: "jauh", label: "≥ 1.500 km" }], test: (r: any, v) => (v === "jauh") === (r.jarak_km >= 1500) }]}
+            cols={[
+              { key: "rute", label: "Rute", sort: (r: any) => r.rute },
+              { key: "jarak", label: "Jarak", num: true, sort: (r: any) => r.jarak_km, render: (r: any) => num(r.jarak_km) },
+              { key: "otd", label: "Tepat", num: true, sort: (r: any) => r.tepat_waktu_pct, render: (r: any) => `${num(r.tepat_waktu_pct, 0)}%` },
+            ]}
+          />
         </Panel>
       </div>
       <div className="grid g2">

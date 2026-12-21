@@ -13,6 +13,7 @@ const Monitoring = lazy(() => import("./dash/Monitoring"));
 const Analisis = lazy(() => import("./dash/Analisis"));
 const Rekomendasi = lazy(() => import("./dash/Rekomendasi"));
 const Metodologi = lazy(() => import("./dash/Metodologi"));
+const Presentasi = lazy(() => import("./pages/Presentasi"));
 
 
 const S = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
@@ -31,6 +32,7 @@ export function AppRoutes() {
         <Route path="rekomendasi" element={S(<Rekomendasi />)} />
         <Route path="metodologi" element={S(<Metodologi />)} />
       </Route>
+      <Route path="/presentasi" element={S(<Presentasi />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

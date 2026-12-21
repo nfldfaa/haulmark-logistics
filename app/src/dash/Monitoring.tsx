@@ -1,24 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
 import {
-  BellIcon, ClockIcon, DatabaseIcon, LinkIcon, MagnifyingGlassIcon, MapPinIcon, PackageIcon, PulseIcon, TruckIcon, WarningIcon,
+  BellIcon, CheckCircleIcon, ClockIcon, DatabaseIcon, LinkIcon, MapPinIcon, PackageIcon, PulseIcon, TruckIcon, WarningIcon,
 } from "@phosphor-icons/react";
-import { Badge, num, PageHead, Panel, Seg, Stat, useData } from "../lib";
+import { Badge, num, PageHead, Panel, Stat, useData } from "../lib";
+import { DataTable, uniq } from "../table";
 
 export default function Monitoring() {
   const { data } = useData();
   const m = data.monitoring;
-  const [status, setStatus] = useState("semua");
-  const [q, setQ] = useState("");
-  const rows = useMemo(
-    () =>
-      m.pengiriman_terbaru.filter(
-        (r: any) =>
-          (status === "semua" || r.status === status) &&
-          (!q || `${r.trip} ${r.rute} ${r.truk} ${r.sopir}`.toLowerCase().includes(q.toLowerCase())),
-      ),
-    [m, status, q],
-  );
   const w = m.jendela_30_hari;
   const late = m.pengiriman_terbaru.filter((r: any) => r.status === "Terlambat").length;
   const orphanTotal = m.integritas_relasi.reduce((a: number, b: any) => a + b.jumlah, 0);
@@ -64,92 +53,79 @@ export default function Monitoring() {
         </div>
       </Panel>
 
-      <Panel
-        title="Pengiriman terbaru"
-        sub={`${rows.length} dari ${m.pengiriman_terbaru.length} pengiriman`}
-        icon={<PackageIcon size={18} />}
-        right={
-          <div className="toolbar">
-            <Seg label="Filter status" value={status} onChange={setStatus} options={[{ value: "semua", label: "Semua" }, { value: "Tepat waktu", label: "Tepat waktu" }, { value: "Terlambat", label: "Terlambat" }]} />
-            <label className="search">
-              <MagnifyingGlassIcon size={16} />
-              <input className="input" aria-label="Cari pengiriman" placeholder="Cari trip, rute, truk, sopir" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
-          </div>
-        }
-        note="Selisih positif berarti tiba setelah jadwal. Detensi adalah lama truk menunggu bongkar."
-      >
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Trip</th><th>Rute</th><th>Truk</th><th>Jenis</th><th>Jadwal tiba</th><th>Aktual</th>
-                <th className="num">Selisih</th><th className="num">Detensi</th><th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r: any) => (
-                <tr key={r.trip}>
-                  <td className="code">{r.trip}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>{r.rute}</td>
-                  <td>{r.truk}</td>
-                  <td>{r.jenis}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>{r.jadwal}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>{r.aktual}</td>
-                  <td className="num" style={{ color: r.selisih_menit > 0 ? "var(--bad)" : "var(--good)", fontWeight: 600 }}>{r.selisih_menit > 0 ? "+" : ""}{num(r.selisih_menit)} mnt</td>
-                  <td className="num">{num(r.detensi_menit)} mnt</td>
-                  <td><Badge status={r.status === "Terlambat" ? "kritis" : "aman"}>{r.status}</Badge></td>
-                </tr>
-              ))}
-              {!rows.length && (
-                <tr><td colSpan={9} className="empty">Tidak ada pengiriman yang cocok dengan filter.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+      <Panel title="Pengiriman terbaru" sub={`${m.pengiriman_terbaru.length} pengiriman terakhir`} icon={<PackageIcon size={18} />} note="Selisih positif berarti tiba setelah jadwal. Detensi adalah lama truk menunggu bongkar.">
+        <DataTable
+          rows={m.pengiriman_terbaru}
+          rowKey={(r: any) => r.trip}
+          search={(r: any) => `${r.trip} ${r.rute} ${r.truk} ${r.sopir ?? ""} ${r.jenis}`}
+          searchLabel="Cari trip, rute, truk, sopir"
+          filters={[
+            { label: "Status", options: [{ value: "Tepat waktu", label: "Tepat waktu" }, { value: "Terlambat", label: "Terlambat" }], test: (r: any, v) => r.status === v },
+            { label: "Jenis", options: uniq(m.pengiriman_terbaru, (r: any) => r.jenis), test: (r: any, v) => r.jenis === v },
+          ]}
+          cols={[
+            { key: "trip", label: "Trip", sort: (r: any) => r.trip, render: (r: any) => <span className="code">{r.trip}</span> },
+            { key: "rute", label: "Rute", nowrap: true, sort: (r: any) => r.rute },
+            { key: "truk", label: "Truk", sort: (r: any) => r.truk },
+            { key: "jenis", label: "Jenis", sort: (r: any) => r.jenis },
+            { key: "jadwal", label: "Jadwal tiba", nowrap: true, sort: (r: any) => r.jadwal },
+            { key: "aktual", label: "Aktual", nowrap: true, sort: (r: any) => r.aktual },
+            { key: "selisih", label: "Selisih", num: true, sort: (r: any) => r.selisih_menit, render: (r: any) => <span style={{ color: r.selisih_menit > 0 ? "var(--bad)" : "var(--good)", fontWeight: 600 }}>{r.selisih_menit > 0 ? "+" : ""}{num(r.selisih_menit)} mnt</span> },
+            { key: "detensi", label: "Detensi", num: true, sort: (r: any) => r.detensi_menit, render: (r: any) => `${num(r.detensi_menit)} mnt` },
+            { key: "status", label: "Status", sort: (r: any) => r.status, render: (r: any) => <Badge status={r.status === "Terlambat" ? "kritis" : "aman"}>{r.status}</Badge> },
+          ]}
+          empty="Tidak ada pengiriman yang cocok dengan filter."
+        />
       </Panel>
 
       <div className="grid g2">
         <Panel title="Posisi terakhir armada" sub="Dari event muat/bongkar terakhir tiap truk" icon={<MapPinIcon size={18} />} note="Dataset tidak memuat GPS, jadi posisi diambil dari lokasi event terakhir setiap truk.">
-          <div className="tbl-wrap" style={{ maxHeight: 360 }}>
-            <table className="tbl">
-              <thead><tr><th>Truk</th><th>Lokasi</th><th>Aktivitas</th><th>Waktu</th><th>Status</th></tr></thead>
-              <tbody>
-                {m.posisi_armada.map((p: any) => (
-                  <tr key={p.truk}>
-                    <td><b>{p.truk}</b></td>
-                    <td style={{ whiteSpace: "nowrap" }}>{p.kota}, {p.state}</td>
-                    <td>{p.aktivitas === "Delivery" ? "Bongkar" : p.aktivitas === "Pickup" ? "Muat" : p.aktivitas}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{p.waktu}</td>
-                    <td><Badge status={/active/i.test(p.status_unit) ? "aman" : /maint/i.test(p.status_unit) ? "waspada" : "info"}>{p.status_unit}</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            fill
+            maxHeight={320}
+            rows={m.posisi_armada}
+            rowKey={(p: any) => p.truk}
+            search={(p: any) => `${p.truk} ${p.kota} ${p.state}`}
+            searchLabel="Cari truk atau kota"
+            filters={[
+              { label: "Status unit", options: uniq(m.posisi_armada, (p: any) => p.status_unit), test: (p: any, v) => p.status_unit === v },
+              { label: "Negara bagian", options: uniq(m.posisi_armada, (p: any) => p.state), test: (p: any, v) => p.state === v },
+            ]}
+            cols={[
+              { key: "truk", label: "Truk", sort: (p: any) => p.truk, render: (p: any) => <b>{p.truk}</b> },
+              { key: "lokasi", label: "Lokasi", nowrap: true, sort: (p: any) => p.kota, render: (p: any) => `${p.kota}, ${p.state}` },
+              { key: "akt", label: "Aktivitas", render: (p: any) => (p.aktivitas === "Delivery" ? "Bongkar" : p.aktivitas === "Pickup" ? "Muat" : p.aktivitas) },
+              { key: "waktu", label: "Waktu", nowrap: true, sort: (p: any) => p.waktu },
+              { key: "status", label: "Status", sort: (p: any) => p.status_unit, render: (p: any) => <Badge status={/active/i.test(p.status_unit) ? "aman" : /maint/i.test(p.status_unit) ? "waspada" : "info"}>{p.status_unit}</Badge> },
+            ]}
+          />
         </Panel>
         <Panel title="Kualitas data" sub="Dicek setiap kali pipeline dijalankan" icon={<DatabaseIcon size={18} />}>
-          <div className="tbl-wrap" style={{ maxHeight: 250 }}>
-            <table className="tbl">
-              <thead><tr><th>Tabel</th><th className="num">Baris</th><th className="num">Sel kosong</th><th className="num">Duplikat ID</th></tr></thead>
-              <tbody>
-                {m.kualitas_data.map((t: any) => (
-                  <tr key={t.tabel}>
-                    <td className="code">{t.tabel}</td>
-                    <td className="num">{num(t.baris)}</td>
-                    <td className="num">{num(t.sel_kosong_pct, 2)}%</td>
-                    <td className="num">{t.duplikat_kunci ? <Badge status="kritis">{t.duplikat_kunci}</Badge> : 0}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div style={{ fontSize: 13, fontWeight: 600, margin: "16px 0 8px" }}>Integritas relasi</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <DataTable
+            maxHeight="none"
+            compact
+            rows={m.kualitas_data}
+            rowKey={(t: any) => t.tabel}
+            search={(t: any) => t.tabel}
+            searchLabel="Cari tabel"
+            filters={[{ label: "Kondisi", options: [{ value: "bersih", label: "Bersih" }, { value: "masalah", label: "Ada masalah" }], test: (t: any, v) => (v === "bersih") === (!t.duplikat_kunci && !t.sel_kosong_pct) }]}
+            cols={[
+              { key: "tabel", label: "Tabel", sort: (t: any) => t.tabel, render: (t: any) => <span className="code">{t.tabel}</span> },
+              { key: "baris", label: "Baris", num: true, sort: (t: any) => t.baris, render: (t: any) => num(t.baris) },
+              { key: "kosong", label: "Sel kosong", num: true, sort: (t: any) => t.sel_kosong_pct, render: (t: any) => `${num(t.sel_kosong_pct, 2)}%` },
+              { key: "dup", label: "Duplikat ID", num: true, sort: (t: any) => t.duplikat_kunci, render: (t: any) => (t.duplikat_kunci ? <Badge status="kritis">{t.duplikat_kunci}</Badge> : "0") },
+            ]}
+          />
+          <div className="mini-h">Integritas relasi antartabel</div>
+          <ul className="checks">
             {m.integritas_relasi.map((c: any) => (
-              <Badge key={c.cek} status={c.jumlah ? "waspada" : "aman"}>{c.cek}: {c.jumlah}</Badge>
+              <li key={c.cek} className={c.jumlah ? "bad" : "ok"}>
+                {c.jumlah ? <WarningIcon size={16} weight="fill" /> : <CheckCircleIcon size={16} weight="fill" />}
+                <span>{c.cek}</span>
+                <b>{c.jumlah ? `${num(c.jumlah)} baris` : "Utuh"}</b>
+              </li>
             ))}
-          </div>
+          </ul>
         </Panel>
       </div>
     </>

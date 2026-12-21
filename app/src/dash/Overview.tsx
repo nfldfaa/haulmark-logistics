@@ -5,7 +5,8 @@ import {
   ArrowRightIcon, BrainIcon, ChartLineUpIcon, ClockIcon, CurrencyDollarIcon, GasPumpIcon, GaugeIcon, LightbulbIcon, PackageIcon,
   RoadHorizonIcon, SquaresFourIcon, TableIcon, TrendUpIcon,
 } from "@phosphor-icons/react";
-import { Badge, compact, Delta, monthName, num, PageHead, Panel, Stat, Tip, usd, useChart, useData } from "../lib";
+import { Badge, compact, Delta, kdec, monthName, num, PageHead, Panel, Stat, STATUS_OPTS, Tip, usd, useChart, useData } from "../lib";
+import { DataTable } from "../table";
 
 const CAT_ICON: Record<string, any> = {
   "Jadwal & rute": ClockIcon, "Armada & BBM": GasPumpIcon, "Harga & margin": CurrencyDollarIcon, Kapasitas: TrendUpIcon,
@@ -40,7 +41,7 @@ export default function Overview() {
 
       <div className="grid g4">
         <Stat hero label="Ketepatan waktu" value={num(cur.tepat_waktu_pct, 1)} unit="%" icon={<ClockIcon size={18} weight="bold" />}>
-          <span className="d">{monthName(cur.bulan)} · target {otdKpi?.target}% · bulan lalu {num(prev.tepat_waktu_pct, 1)}%</span>
+          <span className="d">target {otdKpi?.target}% · bulan lalu {num(prev.tepat_waktu_pct, 1)}%</span>
         </Stat>
         <Stat label="Muatan dikirim" value={num(cur.muatan)} icon={<PackageIcon size={18} weight="bold" />}>
           <Delta cur={cur.muatan} prev={prev.muatan} />
@@ -142,51 +143,37 @@ export default function Overview() {
 
       <div className="grid g2">
         <Panel title="Status KPI bulan ini" sub={`${ok} dari ${data.kpi.length} indikator sesuai target`} icon={<GaugeIcon size={18} />} right={<Link to="/dashboard/kpi" className="link">Detail <ArrowRightIcon size={14} weight="bold" /></Link>}>
-          <div className="tbl-wrap" style={{ maxHeight: "none" }}>
-            <table className="tbl">
-              <thead>
-                <tr><th>Indikator</th><th className="num">Nilai</th><th className="num">Target</th><th>Status</th></tr>
-              </thead>
-              <tbody>
-                {data.kpi.map((k: any) => {
-                  const d = k.satuan.includes("USD") ? 2 : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0;
-                  return (
-                    <tr key={k.id}>
-                      <td>{k.nama}</td>
-                      <td className="num"><b>{num(k.nilai, d)}</b> <span className="muted" style={{ fontSize: 12 }}>{k.satuan}</span></td>
-                      <td className="num">{num(k.target, d)}</td>
-                      <td><Badge status={k.status} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            rows={data.kpi}
+            rowKey={(k: any) => k.id}
+            search={(k: any) => k.nama}
+            searchLabel="Cari indikator"
+            filters={[{ label: "Status", options: STATUS_OPTS, test: (k: any, v) => k.status === v }]}
+            maxHeight="none"
+            cols={[
+              { key: "nama", label: "Indikator", sort: (k: any) => k.nama },
+              { key: "nilai", label: "Nilai", num: true, render: (k: any) => <><b>{num(k.nilai, kdec(k))}</b> <span className="muted" style={{ fontSize: 12 }}>{k.satuan}</span></> },
+              { key: "target", label: "Target", num: true, render: (k: any) => num(k.target, kdec(k)) },
+              { key: "status", label: "Status", sort: (k: any) => k.status, render: (k: any) => <Badge status={k.status} /> },
+            ]}
+          />
         </Panel>
         <Panel title="Perbandingan per tahun" sub="Seluruh periode data" icon={<TableIcon size={18} />}>
-          <div className="tbl-wrap" style={{ maxHeight: "none" }}>
-            <table className="tbl">
-              <thead>
-                <tr><th>Tahun</th><th className="num">Muatan</th><th className="num">Pendapatan</th><th className="num">Tepat waktu</th></tr>
-              </thead>
-              <tbody>
-                {o.per_tahun.map((y: any) => (
-                  <tr key={y.tahun}>
-                    <td><b>{y.tahun}</b></td>
-                    <td className="num">{num(y.muatan)}</td>
-                    <td className="num">{usd(y.pendapatan)}</td>
-                    <td className="num">{num(y.tepat_waktu_pct, 1)}%</td>
-                  </tr>
-                ))}
-                <tr>
-                  <td><b>Total</b></td>
-                  <td className="num"><b>{num(o.total.muatan)}</b></td>
-                  <td className="num"><b>{usd(o.total.pendapatan)}</b></td>
-                  <td className="num"><b>{num(o.total.tepat_waktu_pct, 1)}%</b></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            rows={o.per_tahun}
+            rowKey={(y: any) => y.tahun}
+            search={(y: any) => String(y.tahun)}
+            searchLabel="Cari tahun"
+            filters={[{ label: "Ketepatan", options: [{ value: "naik", label: "Di atas rata-rata" }, { value: "turun", label: "Di bawah rata-rata" }], test: (y: any, v) => (v === "naik" ? y.tepat_waktu_pct >= o.total.tepat_waktu_pct : y.tepat_waktu_pct < o.total.tepat_waktu_pct) }]}
+            maxHeight="none"
+            cols={[
+              { key: "tahun", label: "Tahun", sort: (y: any) => y.tahun, render: (y: any) => <b>{y.tahun}</b> },
+              { key: "muatan", label: "Muatan", num: true, sort: (y: any) => y.muatan, render: (y: any) => num(y.muatan) },
+              { key: "pendapatan", label: "Pendapatan", num: true, sort: (y: any) => y.pendapatan, render: (y: any) => usd(y.pendapatan) },
+              { key: "otd", label: "Tepat waktu", num: true, sort: (y: any) => y.tepat_waktu_pct, render: (y: any) => `${num(y.tepat_waktu_pct, 1)}%` },
+            ]}
+            foot={<tr><td><b>Total</b></td><td className="num"><b>{num(o.total.muatan)}</b></td><td className="num"><b>{usd(o.total.pendapatan)}</b></td><td className="num"><b>{num(o.total.tepat_waktu_pct, 1)}%</b></td></tr>}
+          />
           <div className="mini-h">Pendapatan per tahun</div>
           <div className="chart" style={{ minHeight: 160 }}>
             <ResponsiveContainer>

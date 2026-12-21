@@ -1,0 +1,272 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import {
+  ArrowLeftIcon, ArrowRightIcon, ArrowsInIcon, ArrowsOutIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, PulseIcon, SquaresFourIcon, XIcon,
+} from "@phosphor-icons/react";
+import { auth, Loading, monthName, num, useData, usd } from "../lib";
+
+/* Mode presentasi: jawaban pertanyaan tugas (bagian E) dalam bentuk slide, gaya landing. */
+
+type Slide = { k: string; e?: string; body: ReactNode };
+
+export default function Presentasi() {
+  const nav = useNavigate();
+  const { data } = useData();
+  const [i, setI] = useState(0);
+  const [full, setFull] = useState(false);
+
+  const slides = data ? build(data) : [];
+  const n = slides.length;
+  const go = useCallback((d: number) => setI((x) => Math.min(n - 1, Math.max(0, x + d))), [n]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(1); }
+      else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(-1); }
+      else if (e.key === "Home") setI(0);
+      else if (e.key === "End") setI(n - 1);
+      else if (e.key === "Escape" && !document.fullscreenElement) nav("/dashboard");
+    };
+    const onFs = () => setFull(!!document.fullscreenElement);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+    };
+  }, [go, n, nav]);
+
+  if (!auth.get()) return <Navigate to="/masuk" replace state={{ from: "/presentasi" }} />;
+  if (!data) return <Loading />;
+  const s = slides[i];
+  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+
+  return (
+    <div className="deck">
+      <header className="deck-top">
+        <span className="brand"><span className="brand-mark" /><span className="brand-name">LINTASKARGO</span></span>
+        <span className="deck-k">{s.e ? `${s.e} · ` : ""}{s.k}</span>
+        <div className="deck-tools">
+          <button className="icon-btn" onClick={toggleFull} aria-label={full ? "Keluar layar penuh" : "Layar penuh"}>{full ? <ArrowsInIcon size={18} /> : <ArrowsOutIcon size={18} />}</button>
+          <button className="icon-btn" onClick={() => nav("/dashboard")} aria-label="Tutup presentasi"><XIcon size={18} /></button>
+        </div>
+      </header>
+      <main className="deck-stage">
+        <section className="slide" key={i} aria-roledescription="slide" aria-label={`${i + 1} dari ${n}`}>{s.body}</section>
+      </main>
+      <footer className="deck-bot">
+        <button className="btn-ghost" onClick={() => go(-1)} disabled={i === 0} aria-label="Slide sebelumnya"><ArrowLeftIcon size={14} /> Sebelumnya</button>
+        <div className="deck-dots" role="tablist" aria-label="Pilih slide">
+          {slides.map((x, j) => (
+            <button key={j} role="tab" aria-selected={i === j} className={i === j ? "on" : j < i ? "past" : ""} onClick={() => setI(j)} aria-label={`Slide ${j + 1}: ${x.k}`} />
+          ))}
+        </div>
+        <span className="deck-n">{String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+        <button className="btn sm" onClick={() => go(1)} disabled={i === n - 1}>Berikutnya <ArrowRightIcon size={14} weight="bold" /></button>
+      </footer>
+    </div>
+  );
+}
+
+const H = ({ a, b }: { a: string; b: string }) => (
+  <h2 className="display s-h">{a} <span className="hl">{b}</span></h2>
+);
+
+function build(d: any): Slide[] {
+  const o = d.overview;
+  const otd = d.kpi.find((k: any) => k.id === "otd");
+  const a = d.analisis;
+  const m = a.prediksi_telat.metrik;
+  const fc = a.peramalan.prediksi[0];
+  const tables = d.monitoring.kualitas_data;
+  const rows = tables.reduce((x: number, t: any) => x + t.baris, 0);
+  const top = d.rekomendasi.slice(0, 3);
+  const ok = d.kpi.filter((k: any) => k.status === "aman").length;
+  const coef = [...a.prediksi_telat.koefisien].sort((x: any, y: any) => Math.abs(y.koefisien) - Math.abs(x.koefisien)).slice(0, 3);
+
+  return [
+    {
+      k: "Pembuka",
+      body: (
+        <div className="s-cover">
+          <div className="bracket">[ Tugas proyek · Sistem Informasi Cerdas ]</div>
+          <h1 className="display">Intelligent <span className="hl">Logistics</span> Dashboard</h1>
+          <p>Dashboard cerdas untuk memantau, menganalisis, dan memberi rekomendasi operasi armada truk, dibangun dari Logistics Operations Database (Kaggle).</p>
+          <div className="s-meta">
+            <span>Periode data {monthName(d.meta.periode.dari.slice(0, 7))} – {monthName(d.meta.periode.sampai.slice(0, 7))}</span>
+            <span>Tekan → untuk lanjut</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      k: "Masalah yang diselesaikan",
+      e: "E.1",
+      body: (
+        <div className="s-split">
+          <div>
+            <H a="Pengiriman" b="sering telat" />
+            <p className="s-p">Hanya sebagian pengiriman tiba sesuai jadwal, biaya BBM sulit dikendalikan, dan keputusan jadwal, armada, serta tarif diambil tanpa melihat pola data.</p>
+          </div>
+          <div className="s-big">
+            <b>{num(o.total.tepat_waktu_pct, 1)}<small>%</small></b>
+            <span>tepat waktu selama 3 tahun</span>
+            <div className="s-bar"><i style={{ width: `${o.total.tepat_waktu_pct}%` }} /><em style={{ left: `${otd?.target ?? 90}%` }}>target {otd?.target ?? 90}%</em></div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      k: "Pengguna utama",
+      e: "E.2",
+      body: (
+        <>
+          <H a="Siapa yang" b="memakainya?" />
+          <div className="s-cards c3">
+            {[
+              ["01", "Manajer operasional & dispatcher", "Menyusun jadwal, memilih rute dan sopir, memantau pengiriman harian."],
+              ["02", "Manajer armada", "Mengawasi truk, efisiensi BBM, perawatan, dan downtime."],
+              ["03", "Manajemen", "Melihat pendapatan, margin, kapasitas, dan arah keputusan bisnis."],
+            ].map(([nn, t, p]) => (
+              <div key={nn}><span className="n">{nn}</span><h4>{t}</h4><p>{p}</p></div>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      k: "Data yang diperlukan",
+      e: "E.3",
+      body: (
+        <div className="s-split">
+          <div>
+            <H a="Data dari" b="Kaggle" />
+            <p className="s-p">Logistics Operations Database (yogape): catatan operasi perusahaan truk selama tiga tahun. Tabel-tabelnya saling terhubung lewat ID muatan, perjalanan, truk, dan sopir.</p>
+            <div className="s-tags">{tables.map((t: any) => <span key={t.tabel}>{t.tabel}</span>)}</div>
+          </div>
+          <div className="s-stack">
+            <div><b>{tables.length}</b><span>tabel</span></div>
+            <div><b>{num(rows)}</b><span>baris data</span></div>
+            <div><b>{num(o.total.muatan)}</b><span>muatan</span></div>
+            <div><b>36</b><span>bulan</span></div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      k: "Informasi yang ditampilkan",
+      e: "E.4",
+      body: (
+        <>
+          <H a="Enam komponen" b="dashboard" />
+          <div className="s-cards c3 s-icons">
+            {[
+              [<SquaresFourIcon size={26} />, "Ringkasan", "Kondisi bulan ini vs bulan lalu dan tren 3 tahun."],
+              [<GaugeIcon size={26} />, "Monitoring KPI", `8 KPI bertarget, ${ok} sesuai target.`],
+              [<ChartBarIcon size={26} />, "Visualisasi", "Pola pendapatan, keterlambatan, rute, dan BBM."],
+              [<PulseIcon size={26} />, "Monitoring data", "Pengiriman terbaru, posisi armada, kualitas data."],
+              [<BrainIcon size={26} />, "Analisis cerdas", "Prediksi, peramalan, anomali, dan klaster."],
+              [<LightbulbIcon size={26} />, "Rekomendasi", `${d.rekomendasi.length} tindakan berskor dan simulasi what-if.`],
+            ].map(([ic, t, p]) => (
+              <div key={String(t)}><span className="ic">{ic}</span><h4>{t}</h4><p>{p}</p></div>
+            ))}
+          </div>
+        </>
+      ),
+    },
+    {
+      k: "Cara sistem menganalisis",
+      e: "E.5",
+      body: (
+        <>
+          <H a="Empat metode" b="kecerdasan" />
+          <div className="s-methods">
+            {[
+              ["Prediksi keterlambatan", "Regresi logistik", `AUC ${num(m.auc, 2)} · akurasi ${num(m.akurasi, 1)}% vs tebakan ${num(m.akurasi_baseline, 1)}%`],
+              ["Peramalan volume", "Tren + musiman (OLS)", `Meleset rata-rata ${num(a.peramalan.mape_uji_pct, 1)}% · ${fc.label}: ${num(fc.prediksi)} muatan`],
+              ["Anomali BBM", "Robust z-score", `${a.anomali_bbm.jumlah_anomali} truk jauh lebih boros dari median armada`],
+              ["Segmentasi rute", "K-Means", `${a.segmentasi_rute.klaster.length} kelompok: ${a.segmentasi_rute.klaster.map((k: any) => k.nama).join(", ")}`],
+            ].map(([t, mm, r], j) => (
+              <div key={t}><span className="n">0{j + 1}</span><h4>{t}</h4><em>{mm}</em><p>{r}</p></div>
+            ))}
+          </div>
+          <p className="s-foot">Model diuji dengan data yang tidak dipakai saat melatih: dilatih 2022–2023, diuji 2024.</p>
+        </>
+      ),
+    },
+    {
+      k: "Apa yang paling memengaruhi telat",
+      e: "E.5",
+      body: (
+        <div className="s-split">
+          <div>
+            <H a="Faktor" b="keterlambatan" />
+            <p className="s-p">Koefisien regresi logistik menunjukkan faktor mana yang menaikkan atau menurunkan peluang telat. Ini yang membuat prediksinya bisa dijelaskan.</p>
+          </div>
+          <div className="s-rank">
+            {coef.map((c: any, j: number) => (
+              <div key={c.fitur}>
+                <span className="n">0{j + 1}</span>
+                <b>{c.nama}</b>
+                <em className={c.koefisien > 0 ? "up" : "down"}>{c.koefisien > 0 ? "menaikkan" : "menurunkan"} peluang telat ×{num(c.odds_ratio, 2)}</em>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      k: "Cara sistem merekomendasikan",
+      e: "E.6",
+      body: (
+        <>
+          <H a="Rekomendasi" b="berskor" />
+          <div className="s-recs">
+            {top.map((r: any, j: number) => (
+              <div key={r.id}>
+                <span className="n">{String(j + 1).padStart(2, "0")}</span>
+                <div><h4>{r.judul}</h4><p>{r.alasan}</p></div>
+                <em>{r.dampak}</em>
+              </div>
+            ))}
+          </div>
+          <p className="s-foot">Aturan keputusan membaca hasil model, menghitung dampak, lalu mengurutkan dengan skor prioritas = bobot kategori × dampak relatif.</p>
+        </>
+      ),
+    },
+    {
+      k: "Membantu pengambilan keputusan",
+      e: "E.7",
+      body: (
+        <div className="s-split">
+          <div>
+            <H a="Dari data ke" b="keputusan" />
+            <p className="s-p">Manajer langsung melihat apa yang harus dilakukan, buktinya, dan dampaknya. Sebelum mengubah jadwal atau sopir, skenario bisa diuji di simulasi what-if yang menghitung ulang peluang telat.</p>
+          </div>
+          <ol className="s-flow">
+            <li><b>Pantau</b><span>KPI dan peringatan otomatis</span></li>
+            <li><b>Pahami</b><span>Pola dan faktor penyebab</span></li>
+            <li><b>Uji</b><span>Simulasi what-if</span></li>
+            <li><b>Putuskan</b><span>Rekomendasi berskor</span></li>
+          </ol>
+        </div>
+      ),
+    },
+    {
+      k: "Penutup",
+      body: (
+        <div className="s-cover end">
+          <div className="bracket">[ Ringkasan ]</div>
+          <h1 className="display">Terima <span className="hl">kasih</span></h1>
+          <div className="s-stack row">
+            <div><b>{num(o.total.muatan)}</b><span>muatan dianalisis</span></div>
+            <div><b>{usd(o.total.pendapatan)}</b><span>pendapatan</span></div>
+            <div><b>{d.kpi.length}</b><span>KPI dipantau</span></div>
+            <div><b>{d.rekomendasi.length}</b><span>rekomendasi</span></div>
+          </div>
+        </div>
+      ),
+    },
+  ];
+}

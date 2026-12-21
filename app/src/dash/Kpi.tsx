@@ -54,7 +54,7 @@ export default function Kpi() {
           const prog = x.arah_baik === "naik" ? x.nilai / x.target : x.target / x.nilai;
           const I = ICONS[x.id] ?? GaugeIcon;
           return (
-            <button key={x.id} onClick={() => setSel(x.id)} className="stat" aria-pressed={sel === x.id}>
+            <button key={x.id} onClick={() => setSel(x.id)} className="stat kpi-card" aria-pressed={sel === x.id}>
               <div className="top">
                 <span className="lbl">{x.nama}</span>
                 <span className="ic"><I size={18} weight="bold" /></span>
@@ -67,7 +67,7 @@ export default function Kpi() {
                 <i style={{ width: `${Math.min(100, Math.max(4, prog * 80))}%`, background: x.status === "aman" ? "var(--good)" : x.status === "waspada" ? "var(--warn)" : "var(--bad)" }} />
                 <b style={{ left: "80%" }} />
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              <div className="kpi-foot">
                 <Badge status={x.status} />
                 <span className="d">Target {x.arah_baik === "naik" ? "≥" : "≤"} {num(x.target, dd)}</span>
               </div>
@@ -98,18 +98,16 @@ export default function Kpi() {
           </div>
         </Panel>
         <Panel title="Rincian indikator" sub="Perbandingan dan pencapaian" icon={<ListChecksIcon size={18} />}>
-          <table className="tbl plain">
-            <tbody>
-              <tr><td>Bulan ini ({monthName(data.meta.bulan_kpi)})</td><td className="num"><b>{num(k.nilai, d)}</b> {k.satuan}</td></tr>
-              <tr><td>Bulan lalu</td><td className="num">{num(k.sebelumnya, d)} {k.satuan}</td></tr>
-              <tr><td>Perubahan</td><td className="num"><Delta cur={k.nilai} prev={k.sebelumnya} goodUp={k.arah_baik === "naik"} suffix="" /></td></tr>
-              <tr><td>Rata-rata tahun berjalan</td><td className="num">{num(k.rata_tahun, d)} {k.satuan}</td></tr>
-              <tr><td>Target</td><td className="num">{k.arah_baik === "naik" ? "≥" : "≤"} {num(k.target, d)} {k.satuan}</td></tr>
-              <tr><td>Arah yang baik</td><td className="num">{k.arah_baik === "naik" ? "Makin tinggi" : "Makin rendah"}</td></tr>
-              <tr><td>Bulan memenuhi target</td><td className="num">{met} dari {k.seri.length}</td></tr>
-              <tr><td>Status</td><td className="num"><Badge status={k.status} /></td></tr>
-            </tbody>
-          </table>
+          <dl className="kv">
+            <div><dt>Bulan ini ({monthName(data.meta.bulan_kpi)})</dt><dd><b>{num(k.nilai, d)}</b> {k.satuan}</dd></div>
+            <div><dt>Bulan lalu</dt><dd>{num(k.sebelumnya, d)} {k.satuan}</dd></div>
+            <div><dt>Perubahan</dt><dd><Delta cur={k.nilai} prev={k.sebelumnya} goodUp={k.arah_baik === "naik"} suffix="" /></dd></div>
+            <div><dt>Rata-rata tahun berjalan</dt><dd>{num(k.rata_tahun, d)} {k.satuan}</dd></div>
+            <div><dt>Target</dt><dd>{k.arah_baik === "naik" ? "≥" : "≤"} {num(k.target, d)} {k.satuan}</dd></div>
+            <div><dt>Arah yang baik</dt><dd>{k.arah_baik === "naik" ? "Makin tinggi" : "Makin rendah"}</dd></div>
+            <div><dt>Bulan memenuhi target</dt><dd>{met} dari {k.seri.length}</dd></div>
+            <div><dt>Status</dt><dd><Badge status={k.status} /></dd></div>
+          </dl>
         </Panel>
       </div>
 

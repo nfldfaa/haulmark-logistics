@@ -2,9 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpenIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon,
-  PulseIcon, SignOutIcon, SquaresFourIcon, WarningIcon, XIcon,
+  PulseIcon, SignOutIcon, SquaresFourIcon, XIcon,
 } from "@phosphor-icons/react";
-import { auth, Loading, monthName, prefs, ThemeButton, useData, useTheme } from "../lib";
+import { auth, Loading, monthName, ThemeButton, useData, useTheme } from "../lib";
+import { QuickActions, SourceNotice } from "./Assist";
 import { Brand } from "../pages/Landing";
 
 type Item = { to: string; label: string; full: string; icon: (active: boolean) => ReactNode };
@@ -27,7 +28,6 @@ export default function Layout() {
   const { data } = useData();
   const { theme } = useTheme();
   const [drawer, setDrawer] = useState(false);
-  const [hideBanner, setHideBanner] = useState(() => prefs.get("lk_banner") === "0");
 
   useEffect(() => setDrawer(false), [loc.pathname]);
 
@@ -91,11 +91,6 @@ export default function Layout() {
             </div>
           </div>
           <div className="topbar-r">
-            {data?.meta?.data_contoh && (
-              <span className="chip warn hide-sm" title="Angka berasal dari data simulasi">
-                <span className="dot" style={{ background: "var(--warn)" }} /> Data contoh
-              </span>
-            )}
             {data && (
               <span className="chip hide-sm">
                 <span className="dot" /> Data s.d. {monthName(data.meta.periode.sampai.slice(0, 7))}
@@ -105,26 +100,11 @@ export default function Layout() {
           </div>
         </header>
         <main className="content" id="isi">
-          {data?.meta?.data_contoh && !hideBanner && (
-            <div className="banner" role="note">
-              <WarningIcon size={18} weight="fill" />
-              <span>
-                <b>Data contoh (simulasi).</b> Angka di dashboard ini berasal dari data simulasi yang meniru struktur dataset Kaggle. Jalankan pipeline dengan CSV asli untuk mengganti semua angka.
-              </span>
-              <button
-                aria-label="Tutup pemberitahuan"
-                onClick={() => {
-                  setHideBanner(true);
-                  prefs.set("lk_banner", "0");
-                }}
-              >
-                <XIcon size={16} />
-              </button>
-            </div>
-          )}
           {data ? <Outlet /> : <Loading />}
         </main>
       </div>
+      {data && <QuickActions />}
+      <SourceNotice />
     </div>
   );
 }

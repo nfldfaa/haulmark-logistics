@@ -27,6 +27,7 @@ const cases: [string, RegExp][] = [
   ["/dashboard/analisis", /Faktor yang memengaruhi/i],
   ["/dashboard/rekomendasi", /Simulasi keputusan/i],
   ["/dashboard/metodologi", /Jawaban pertanyaan tugas/i],
+  ["/presentasi", /Intelligent/i],
 ];
 
 describe("setiap halaman tampil tanpa error", () => {
@@ -85,3 +86,37 @@ describe("setiap halaman tampil tanpa error", () => {
     expect(b).not.toEqual(a);
   });
 });
+
+describe("fitur baru", () => {
+  const mount = (route: string) =>
+    render(<ThemeProvider><DataProvider><MemoryRouter initialEntries={[route]}><AppRoutes /></MemoryRouter></DataProvider></ThemeProvider>);
+
+  it("pop up sumber data muncul sekali setelah login dan bisa ditutup", async () => {
+    sessionStorage.setItem("lk_notice", "1");
+    mount("/dashboard");
+    expect(await screen.findByRole("dialog", { name: /Data dari Kaggle/i }, { timeout: 4000 })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tutup informasi" }));
+    expect(screen.queryByRole("dialog", { name: /Data dari Kaggle/i })).toBeNull();
+    expect(sessionStorage.getItem("lk_notice")).toBeNull();
+    cleanup();
+  });
+
+  it("aksi cepat membuka menu dan panel penjelasan", async () => {
+    mount("/dashboard/kpi");
+    await screen.findByRole("heading", { name: /Monitoring KPI/ }, { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: "Buka aksi cepat" }));
+    expect(screen.getByRole("button", { name: "Tutup aksi cepat" }).getAttribute("aria-expanded")).toEqual("true");
+    fireEvent.click(screen.getByRole("menuitem", { name: /Jelaskan halaman ini/ }));
+    expect(screen.getByRole("tab", { name: /Monitoring KPI/, selected: true })).toBeTruthy();
+    cleanup();
+  });
+
+  it("tabel bisa dicari dan difilter", async () => {
+    mount("/dashboard");
+    const box = await screen.findByRole("textbox", { name: "Cari indikator" }, { timeout: 4000 });
+    fireEvent.change(box, { target: { value: "margin" } });
+    expect(screen.getByText(/1 dari 8/)).toBeTruthy();
+    cleanup();
+  });
+});
+

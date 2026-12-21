@@ -172,11 +172,15 @@ export const auth = {
   login: (email: string, password: string) => {
     if (email.trim().toLowerCase() === DEMO_USER.email && password === DEMO_USER.password) {
       session.set(KEY, JSON.stringify({ email: DEMO_USER.email, nama: "Manajer Operasional" }));
+      session.set("lk_notice", "1");
       return true;
     }
     return false;
   },
   logout: () => session.set(KEY, null),
+  /** pop up sumber data tampil sekali tepat setelah login */
+  hasNotice: () => session.get("lk_notice") === "1",
+  clearNotice: () => session.set("lk_notice", null),
 };
 export const prefs = local;
 
@@ -190,6 +194,14 @@ const STATUS_ICON: Record<string, ReactNode> = {
   kritis: <WarningCircleIcon size={14} weight="fill" />,
   info: <InfoIcon size={14} weight="fill" />,
 };
+
+/** jumlah desimal tampilan untuk tiap KPI */
+export const kdec = (k: any) => (k.satuan.includes("USD") ? (k.id === "fuel_km" ? 3 : 2) : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0);
+export const STATUS_OPTS = [
+  { value: "aman", label: "Sesuai target" },
+  { value: "waspada", label: "Mendekati target" },
+  { value: "kritis", label: "Di bawah target" },
+];
 
 export function Badge({ status, children, icon = true }: { status: string; children?: ReactNode; icon?: boolean }) {
   return (

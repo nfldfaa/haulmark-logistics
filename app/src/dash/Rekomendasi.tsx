@@ -22,7 +22,9 @@ export default function Rekomendasi() {
       return [];
     }
   });
-  useEffect(() => prefs.set(DONE_KEY, JSON.stringify(done)), [done]);
+  useEffect(() => {
+    prefs.set(DONE_KEY, JSON.stringify(done));
+  }, [done]);
   const list = recs.filter((r: any) => cat === "Semua" || r.kategori === cat);
   const tinggi = recs.filter((r: any) => r.prioritas === "Tinggi").length;
 

@@ -25,7 +25,7 @@ beforeAll(() => {
   vi.stubGlobal("fetch", async () => ({ ok: true, status: 200, json: async () => data }));
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   window.scrollTo = () => {};
-  sessionStorage.setItem("lk_session", JSON.stringify({ email: "manajer@lintaskargo.id", nama: "Manajer Operasional" }));
+  sessionStorage.setItem("lk_session", JSON.stringify({ email: "manajer@haulmark.id", nama: "Manajer Operasional" }));
 });
 
 const pages: [string, RegExp][] = [

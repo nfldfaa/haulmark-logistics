@@ -159,7 +159,7 @@ export const pctDelta = (cur?: number, prev?: number) => (cur == null || prev ==
 /* =========================================================
    Login demo (hanya di browser, tanpa server)
    ========================================================= */
-export const DEMO_USER = { email: "manajer@lintaskargo.id", password: "logistik2024" };
+export const DEMO_USER = { email: "manajer@haulmark.id", password: "logistik2024" };
 const KEY = "lk_session";
 export const auth = {
   get: (): { email: string; nama: string } | null => {

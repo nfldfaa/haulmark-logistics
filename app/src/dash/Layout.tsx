@@ -30,7 +30,9 @@ export default function Layout() {
   const { theme } = useTheme();
   const [drawer, setDrawer] = useState(false);
 
-  useEffect(() => setDrawer(false), [loc.pathname]);
+  useEffect(() => {
+    setDrawer(false);
+  }, [loc.pathname]);
 
   if (!user) return <Navigate to="/masuk" replace state={{ from: loc.pathname }} />;
   const all = [...MENU, EXTRA];

@@ -16,8 +16,9 @@ const data = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../public/da
 beforeAll(() => {
   vi.stubGlobal("fetch", async () => ({ ok: true, status: 200, json: async () => data }));
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
-  window.scrollTo = () => {};
-  sessionStorage.setItem("lk_session", JSON.stringify({ email: "manajer@lintaskargo.id", nama: "Manajer Operasional" }));
+  // Chrome terbaru: scrollTo mengembalikan Promise. Efek tidak boleh meneruskannya ke React.
+  (window as any).scrollTo = () => Promise.resolve();
+  sessionStorage.setItem("lk_session", JSON.stringify({ email: "manajer@haulmark.id", nama: "Manajer Operasional" }));
 });
 describe("pindah halaman lewat sidebar tidak membuat aplikasi kosong", () => {
   it("menjelajah semua menu", async () => {

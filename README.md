@@ -1,4 +1,4 @@
-# LintasKargo · Intelligent Logistics Dashboard
+# Haulmark · Intelligent Logistics Dashboard
 
 Tugas Proyek Sistem Informasi Cerdas — tema **Intelligent Logistics**.
 Landing page + login + dashboard dengan enam komponen wajib (Dashboard Overview, KPI Monitoring,
@@ -53,7 +53,7 @@ npm run build      # hasil di app/dist
 npx vitest run     # uji otomatis setiap halaman
 ```
 
-Akun demo (tanpa server, hanya untuk presentasi): `manajer@lintaskargo.id` / `logistik2024`.
+Akun demo (tanpa server, hanya untuk presentasi): `manajer@haulmark.id` / `logistik2024`.
 
 ## Deploy ke Vercel
 

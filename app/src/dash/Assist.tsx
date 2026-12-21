@@ -186,13 +186,13 @@ export function QuickActions() {
                   a.run();
                 }}
               >
-                <span className="qa-label">{a.label}</span>
-                <span className="qa-tile">{a.icon}</span>
+                <span className="qa-label qa-glass">{a.label}</span>
+                <span className="qa-tile qa-glass">{a.icon}</span>
               </button>
             </li>
           ))}
         </ul>
-        <button className="qa-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={open ? "Tutup aksi cepat" : "Buka aksi cepat"}>
+        <button className="qa-btn qa-glass" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={open ? "Tutup aksi cepat" : "Buka aksi cepat"}>
           <span className="qa-ic qa-bolt"><LightningIcon size={24} weight="fill" /></span>
           <span className="qa-ic qa-x"><XIcon size={24} weight="bold" /></span>
         </button>

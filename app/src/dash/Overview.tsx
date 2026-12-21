@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Link } from "react-router-dom";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   ArrowRightIcon, BrainIcon, ChartLineUpIcon, ClockIcon, CurrencyDollarIcon, GasPumpIcon, GaugeIcon, LightbulbIcon, PackageIcon,
   RoadHorizonIcon, SquaresFourIcon, TableIcon, TrendUpIcon,
@@ -11,6 +11,21 @@ import { DataTable } from "../table";
 const CAT_ICON: Record<string, any> = {
   "Jadwal & rute": ClockIcon, "Armada & BBM": GasPumpIcon, "Harga & margin": CurrencyDollarIcon, Kapasitas: TrendUpIcon,
 };
+
+/* Judul singkat 1 baris (objeknya) dan deskripsi 2 baris (tindakan + dampak) untuk daftar ringkas */
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function recTitle(r: any): string {
+  if (String(r.target).includes(",")) return `${(r.target as string).split(",").length} sopir paling sering telat`;
+  if (/^[A-Z][a-z]{2} \d{2}$/.test(r.target)) return `Puncak permintaan ${r.target}`;
+  return r.target;
+}
+function recAction(r: any): string {
+  if (String(r.target).includes(",")) return "Beri pendampingan";
+  return String(r.judul)
+    .replace(new RegExp(esc(r.target), "i"), "")
+    .replace(/\s+(pada jadwal rute|rute|untuk puncak|di|truk)\s*$/i, "")
+    .trim();
+}
 
 export default function Overview() {
   const { data } = useData();
@@ -84,8 +99,8 @@ export default function Overview() {
                 <Link key={r.id} to="/dashboard/rekomendasi" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
                   <span className="ic"><I size={16} weight="bold" /></span>
                   <span>
-                    <div className="t" title={r.judul}>{r.judul}</div>
-                    <div className="s">{r.dampak}</div>
+                    <div className="t" title={r.judul}>{recTitle(r)}</div>
+                    <div className="s">{recAction(r)}. {r.dampak}.</div>
                   </span>
                   <Badge status={r.prioritas === "Tinggi" ? "kritis" : "waspada"} icon={false}>{r.prioritas}</Badge>
                 </Link>
@@ -173,11 +188,13 @@ export default function Overview() {
           <div className="mini-h">Pendapatan per tahun</div>
           <div className="chart" style={{ minHeight: 160 }}>
             <ResponsiveContainer>
-              <BarChart data={o.per_tahun} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }} barCategoryGap={10}>
+              <BarChart data={o.per_tahun} layout="vertical" margin={{ top: 0, right: 64, left: 0, bottom: 0 }} barCategoryGap={10}>
                 <XAxis type="number" hide />
                 <YAxis type="category" dataKey="tahun" tick={c.AX} tickLine={false} axisLine={false} width={40} />
                 <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: c.cursor }} />
-                <Bar dataKey="pendapatan" name="Pendapatan" fill={c.accent} radius={0} />
+                <Bar dataKey="pendapatan" name="Pendapatan" fill={c.accent} radius={0}>
+                  <LabelList dataKey="pendapatan" position="right" formatter={(v: any) => `USD ${compact(Number(v))}`} style={{ fill: c.ink, fontSize: 12, fontFamily: "JetBrains Mono, monospace" }} />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

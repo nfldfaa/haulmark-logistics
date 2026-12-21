@@ -12,10 +12,10 @@ const ABBR = (c: string) => {
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return (
-    <Link to="/" className="brand" aria-label="LintasKargo, ke beranda">
+    <Link to="/" className="brand" aria-label="Haulmark, ke beranda">
       <span className="brand-mark" />
       <span className="brand-name" style={{ color: dark ? "#fff" : undefined }}>
-        LINTASKARGO
+        HAULMARK
       </span>
     </Link>
   );
@@ -428,10 +428,10 @@ export default function Landing() {
           </div>
         </div>
         <div className="huge" aria-hidden>
-          LINTASKARGO
+          HAULMARK
         </div>
         <div className="bottom mono">
-          <span>© 2026 LintasKargo — proyek akademik{data?.meta?.data_contoh ? " · berisi data contoh" : ""}</span>
+          <span>© 2026 Haulmark · proyek akademik</span>
           <span>Tugas Proyek Sistem Informasi Cerdas</span>
         </div>
       </footer>

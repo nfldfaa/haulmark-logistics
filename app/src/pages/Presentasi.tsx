@@ -45,7 +45,7 @@ export default function Presentasi() {
   return (
     <div className="deck">
       <header className="deck-top">
-        <span className="brand"><span className="brand-mark" /><span className="brand-name">LINTASKARGO</span></span>
+        <span className="brand"><span className="brand-mark" /><span className="brand-name">HAULMARK</span></span>
         <span className="deck-k">{s.e ? `${s.e} · ` : ""}{s.k}</span>
         <div className="deck-tools">
           <button className="icon-btn" onClick={toggleFull} aria-label={full ? "Keluar layar penuh" : "Layar penuh"}>{full ? <ArrowsInIcon size={18} /> : <ArrowsOutIcon size={18} />}</button>

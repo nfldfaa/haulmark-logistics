@@ -611,10 +611,28 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 
 /* ---------- aksi cepat: tombol mengambang + menu kipas ---------- */
-.qa { position: fixed; right: 28px; bottom: 28px; z-index: 60; }
-.qa-btn { position: relative; width: 60px; height: 60px; border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; clip-path: var(--notch); box-shadow: 0 10px 24px -8px rgba(43, 78, 255, .55); transition: background .15s, transform .2s; }
-.qa-btn:hover { background: var(--accent-ink); }
-.qa-btn:active { transform: scale(.95); }
+.qa { position: fixed; right: 28px; bottom: 28px; z-index: 60;
+  /* Liquid glass: bahan bening yang mengambil warna di belakangnya, jadi tidak menyatu dengan panel biru */
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .28) 55%, rgba(255, 255, 255, .42) 100%);
+  --glass-edge: rgba(255, 255, 255, .75);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .35), inset 0 0 0 .5px rgba(17, 24, 39, .08);
+  --glass-drop: 0 14px 34px -12px rgba(17, 24, 39, .38), 0 2px 8px rgba(17, 24, 39, .08);
+  --glass-ink: #111827;
+}
+.app[data-theme="dark"] .qa {
+  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, .06) 55%, rgba(255, 255, 255, .12) 100%);
+  --glass-edge: rgba(255, 255, 255, .22);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 0 0 .5px rgba(0, 0, 0, .4);
+  --glass-drop: 0 14px 34px -12px rgba(0, 0, 0, .7), 0 2px 8px rgba(0, 0, 0, .3);
+  --glass-ink: #f5f5f7;
+}
+.qa-glass { background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-rim), var(--glass-drop); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); color: var(--glass-ink); }
+.qa-btn { position: relative; width: 60px; height: 60px; border-radius: 22px; cursor: pointer; display: grid; place-items: center; overflow: hidden; isolation: isolate; transition: transform .25s cubic-bezier(.3, 1.3, .5, 1), box-shadow .2s; }
+.qa-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(120% 80% at 28% 0%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 55%); opacity: .55; pointer-events: none; }
+.qa-btn .qa-bolt { color: var(--accent); }
+.qa-btn:hover { transform: translateY(-2px) scale(1.04); }
+.qa-btn:active { transform: scale(.94); }
+.qa-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .qa-ic { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .2s ease, transform .3s cubic-bezier(.4, 0, .2, 1); }
 .qa-x { opacity: 0; transform: rotate(-90deg) scale(.5); }
 .qa-btn:hover .qa-bolt, .qa.open .qa-bolt { opacity: 0; transform: rotate(90deg) scale(.5); }
@@ -634,12 +652,15 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
   transition-delay: calc(var(--i) * 40ms);
 }
 .qa-fan button { display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 0; cursor: pointer; white-space: nowrap; color: inherit; }
-.qa-label { font-size: 13.5px; font-weight: 500; color: #fff; background: rgba(28, 28, 30, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); transition: background .15s; }
-.qa-tile { width: 52px; height: 52px; display: grid; place-items: center; background: var(--surface); color: var(--accent); border: 1px solid var(--line); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .35); transition: transform .15s, border-color .15s; }
-.qa-fan button:hover .qa-tile, .qa-fan button:focus-visible .qa-tile { transform: scale(1.08); border-color: var(--accent); }
-.qa-fan button:hover .qa-label, .qa-fan button:focus-visible .qa-label { background: var(--accent); }
-.app[data-theme="dark"] .qa-label { background: rgba(242, 242, 242, .92); color: #111; }
-.app[data-theme="dark"] .qa-fan button:hover .qa-label { background: var(--accent); color: #fff; }
+.qa-label { font-size: 13.5px; font-weight: 500; padding: 8px 14px; border-radius: 999px; transition: background .15s, color .15s; }
+.qa-tile { position: relative; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 18px; overflow: hidden; transition: transform .2s cubic-bezier(.3, 1.3, .5, 1); }
+.qa-tile svg { color: var(--accent); }
+.qa-fan button:hover .qa-tile, .qa-fan button:focus-visible .qa-tile { transform: scale(1.08); }
+.qa-fan button:hover .qa-label, .qa-fan button:focus-visible .qa-label { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qa-fan button:focus-visible { outline: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .qa-glass { background: var(--surface); color: var(--text); }
+}
 @media (max-width: 899px) { .qa { right: 16px; bottom: 16px; } .qa-label { font-size: 12.5px; } }
 
 /* ---------- panel penjelasan ---------- */

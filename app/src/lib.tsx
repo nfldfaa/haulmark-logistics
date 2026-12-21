@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -78,13 +79,37 @@ export const useTheme = () => useContext(ThemeCtx);
 export function ThemeButton() {
   const { theme, toggle } = useTheme();
   const dark = theme === "dark";
+  const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const d = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+    if (reduce) return toggle();
+    if (!d.startViewTransition) {
+      const app = e.currentTarget.closest(".app");
+      app?.classList.add("theme-fade");
+      toggle();
+      window.setTimeout(() => app?.classList.remove("theme-fade"), 400);
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const t = d.startViewTransition(() => flushSync(toggle));
+    t.ready
+      .then(() =>
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+          { duration: 520, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => {});
+  };
   return (
-    <button className="icon-btn" onClick={toggle} aria-label={dark ? "Ganti ke mode terang" : "Ganti ke mode gelap"} title={dark ? "Mode terang" : "Mode gelap"}>
-      {dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+    <button className="icon-btn" onClick={onClick} aria-label={dark ? "Ganti ke mode terang" : "Ganti ke mode gelap"} title={dark ? "Mode terang" : "Mode gelap"}>
+      <span className="theme-ic" key={theme}>{dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}</span>
     </button>
   );
 }
-
 
 /* warna grafik per tema (palet kategori divalidasi untuk buta warna) */
 const PALETTE = {
@@ -238,7 +263,7 @@ export function PageHead({ icon, kicker, judul, desc, right }: { icon?: ReactNod
 
 export function Stat({ label, value, unit, icon, children, hero = false }: { label: ReactNode; value: ReactNode; unit?: ReactNode; icon?: ReactNode; children?: ReactNode; hero?: boolean }) {
   return (
-    <div className={`stat ${hero ? "hero" : ""}`}>
+    <div className={`stat ${hero ? "lead" : ""}`}>
       <div className="top">
         <span className="lbl">{label}</span>
         {icon && <span className="ic">{icon}</span>}

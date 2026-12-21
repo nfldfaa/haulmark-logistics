@@ -18,7 +18,7 @@ export default function Overview() {
   const cur = o.bulan_ini;
   const prev = o.bulan_lalu;
   const trend = o.tren_bulanan;
-  const recs = data.rekomendasi.slice(0, 4);
+  const recs = data.rekomendasi.slice(0, 3);
   const otdKpi = data.kpi.find((k: any) => k.id === "otd");
   const model = data.analisis.prediksi_telat;
   const fc = data.analisis.peramalan.prediksi[0];
@@ -55,7 +55,7 @@ export default function Overview() {
 
       <div className="grid g-2-1">
         <Panel title="Volume muatan per bulan" sub={`${trend[0].label} – ${trend[trend.length - 1].label}`} icon={<ChartLineUpIcon size={18} />}>
-          <div style={{ height: 260 }}>
+          <div className="chart" style={{ minHeight: 260 }}>
             <ResponsiveContainer>
               <BarChart data={trend} margin={{ top: 6, right: 4, left: -14, bottom: 0 }} barCategoryGap={2}>
                 <CartesianGrid {...c.GRID} />
@@ -91,7 +91,7 @@ export default function Overview() {
 
       <div className="grid g-2-1">
         <Panel title="Ketepatan waktu per bulan" sub="Persentase pengiriman yang tiba sesuai jadwal" icon={<ClockIcon size={18} />} note={`Garis putus-putus adalah target ${otdKpi?.target ?? 90}%.`}>
-          <div style={{ height: 230 }}>
+          <div className="chart" style={{ minHeight: 230 }}>
             <ResponsiveContainer>
               <AreaChart data={trend} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
                 <defs>
@@ -186,6 +186,17 @@ export default function Overview() {
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div className="mini-h">Pendapatan per tahun</div>
+          <div className="chart" style={{ minHeight: 160 }}>
+            <ResponsiveContainer>
+              <BarChart data={o.per_tahun} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }} barCategoryGap={10}>
+                <XAxis type="number" hide />
+                <YAxis type="category" dataKey="tahun" tick={c.AX} tickLine={false} axisLine={false} width={40} />
+                <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: c.cursor }} />
+                <Bar dataKey="pendapatan" name="Pendapatan" fill={c.accent} radius={0} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </Panel>
       </div>

@@ -63,7 +63,7 @@ describe("setiap halaman tampil tanpa error", () => {
     expect(calls.map((c) => String(c[0]).slice(0, 200))).toEqual([]);
     cleanup();
   });
-  it("tombol tema dan ciutkan sidebar berfungsi", async () => {
+  it("tombol tema berfungsi dan sidebar tanpa tombol ciut", async () => {
     const { container } = render(<ThemeProvider><DataProvider><MemoryRouter initialEntries={["/dashboard"]}><AppRoutes /></MemoryRouter></DataProvider></ThemeProvider>);
     await screen.findByRole("heading", { name: /Ringkasan operasi/ }, { timeout: 4000 });
     const app = () => container.querySelector(".app");
@@ -71,9 +71,8 @@ describe("setiap halaman tampil tanpa error", () => {
     fireEvent.click(screen.getByRole("button", { name: /Ganti ke mode/ }));
     expect(app()?.getAttribute("data-theme")).toEqual("dark");
     expect(document.documentElement.dataset.theme).toBeUndefined();
-    fireEvent.click(screen.getByRole("button", { name: "Ciutkan sidebar" }));
-    expect(container.querySelector(".app")?.className).toContain("collapsed");
-    expect(screen.getByRole("button", { name: "Lebarkan sidebar" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Ciutkan|Lebarkan/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /Analisis Cerdas/ })).toBeTruthy();
     cleanup();
   });
   it("simulator menghasilkan peluang yang masuk akal", () => {

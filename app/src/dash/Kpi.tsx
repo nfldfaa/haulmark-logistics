@@ -78,7 +78,7 @@ export default function Kpi() {
 
       <div className="grid g-2-1">
         <Panel title={k.nama} sub={`${k.satuan} per bulan · ${k.deskripsi}`} icon={<Icon size={18} />} note={k.catatan_target}>
-          <div style={{ height: 310 }}>
+          <div className="chart" style={{ minHeight: 310 }}>
             <ResponsiveContainer>
               <AreaChart data={k.seri} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <defs>

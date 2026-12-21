@@ -41,7 +41,7 @@ export default function Visualisasi() {
       />
 
       <Panel title="Pendapatan per jenis muatan" sub="USD per bulan, bertumpuk" icon={<PackageIcon size={18} />} right={<Legend items={types.map((t, i) => ({ label: t, color: c.series[i % 3] }))} />}>
-        <div style={{ height: 290 }}>
+        <div className="chart" style={{ minHeight: 290 }}>
           <ResponsiveContainer>
             <BarChart data={rev} margin={{ top: 6, right: 4, left: 4, bottom: 0 }} barCategoryGap={year === "semua" ? 2 : 8}>
               <CartesianGrid {...c.GRID} />
@@ -104,7 +104,7 @@ export default function Visualisasi() {
           <div style={{ fontSize: 13, fontWeight: 600, margin: "22px 0 6px", display: "flex", alignItems: "center", gap: 6 }}>
             <ClockIcon size={16} /> Lama keterlambatan
           </div>
-          <div style={{ height: 150 }}>
+          <div className="chart" style={{ minHeight: 150 }}>
             <ResponsiveContainer>
               <BarChart data={v.distribusi_telat} margin={{ top: 4, right: 0, left: -24, bottom: 0 }}>
                 <XAxis dataKey="rentang" tick={{ ...c.AX, fontSize: 9.5 }} tickLine={false} interval={0} axisLine={c.axisLine} />
@@ -119,7 +119,7 @@ export default function Visualisasi() {
 
       <div className="grid g2">
         <Panel title="10 rute dengan ketepatan terendah" sub="% pengiriman tepat waktu" icon={<PathIcon size={18} />}>
-          <div style={{ height: 350 }}>
+          <div className="chart" style={{ minHeight: 350 }}>
             <ResponsiveContainer>
               <BarChart data={v.rute_terburuk} layout="vertical" margin={{ top: 0, right: 36, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={c.grid} horizontal={false} />
@@ -132,7 +132,7 @@ export default function Visualisasi() {
           </div>
         </Panel>
         <Panel title="Jarak rute vs ketepatan waktu" sub="Satu titik = satu rute, ukuran = jumlah pengiriman" icon={<GraphIcon size={18} />} note="Rute yang lebih jauh cenderung lebih sering telat.">
-          <div style={{ height: 330 }}>
+          <div className="chart" style={{ minHeight: 330 }}>
             <ResponsiveContainer>
               <ScatterChart margin={{ top: 8, right: 12, left: -6, bottom: 8 }}>
                 <CartesianGrid stroke={c.grid} />
@@ -160,7 +160,7 @@ export default function Visualisasi() {
 
       <div className="grid g2">
         <Panel title="Harga BBM rata-rata" sub="USD per liter" icon={<GasPumpIcon size={18} />}>
-          <div style={{ height: 240 }}>
+          <div className="chart" style={{ minHeight: 240 }}>
             <ResponsiveContainer>
               <LineChart data={fuel} margin={{ top: 6, right: 10, left: -10, bottom: 0 }}>
                 <CartesianGrid {...c.GRID} />
@@ -173,7 +173,7 @@ export default function Visualisasi() {
           </div>
         </Panel>
         <Panel title="Pelanggan dengan pendapatan terbesar" sub="Seluruh periode" icon={<UsersIcon size={18} />}>
-          <div style={{ height: 240 }}>
+          <div className="chart" style={{ minHeight: 240 }}>
             <ResponsiveContainer>
               <BarChart data={v.pelanggan_teratas} layout="vertical" margin={{ top: 0, right: 56, left: 0, bottom: 0 }}>
                 <XAxis type="number" hide />

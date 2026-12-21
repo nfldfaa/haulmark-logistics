@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpenIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, ListIcon,
-  PulseIcon, SidebarSimpleIcon, SignOutIcon, SquaresFourIcon, WarningIcon, XIcon,
+  PulseIcon, SignOutIcon, SquaresFourIcon, WarningIcon, XIcon,
 } from "@phosphor-icons/react";
 import { auth, Loading, monthName, prefs, ThemeButton, useData, useTheme } from "../lib";
 import { Brand } from "../pages/Landing";
@@ -26,11 +26,9 @@ export default function Layout() {
   const nav = useNavigate();
   const { data } = useData();
   const { theme } = useTheme();
-  const [collapsed, setCollapsed] = useState(() => prefs.get("lk_sidebar") === "1");
   const [drawer, setDrawer] = useState(false);
   const [hideBanner, setHideBanner] = useState(() => prefs.get("lk_banner") === "0");
 
-  useEffect(() => prefs.set("lk_sidebar", collapsed ? "1" : "0"), [collapsed]);
   useEffect(() => setDrawer(false), [loc.pathname]);
 
   if (!user) return <Navigate to="/masuk" replace state={{ from: loc.pathname }} />;
@@ -38,7 +36,7 @@ export default function Layout() {
   const cur = [...all].reverse().find((m) => (m.to === "/dashboard" ? loc.pathname === "/dashboard" || loc.pathname === "/dashboard/" : loc.pathname.startsWith(m.to))) ?? MENU[0];
 
   const link = (m: Item) => (
-    <NavLink key={m.to} to={m.to} end={m.to === "/dashboard"} className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} data-tip={m.label} aria-label={collapsed ? m.label : undefined}>
+    <NavLink key={m.to} to={m.to} end={m.to === "/dashboard"} className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`} title={m.label}>
       {({ isActive }) => (
         <>
           {m.icon(isActive)}
@@ -49,7 +47,7 @@ export default function Layout() {
   );
 
   return (
-    <div className={`app ${collapsed ? "collapsed" : ""} ${drawer ? "drawer" : ""}`} data-theme={theme}>
+    <div className={`app ${drawer ? "drawer" : ""}`} data-theme={theme}>
       <aside className="side" aria-label="Navigasi dashboard">
         <div className="side-head">
           <Brand />
@@ -65,14 +63,9 @@ export default function Layout() {
           {link(EXTRA)}
         </nav>
         <div className="side-foot">
-          <button className="side-btn collapse-btn" onClick={() => setCollapsed(!collapsed)} data-tip={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"} aria-label={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"} aria-expanded={!collapsed}>
-            <SidebarSimpleIcon size={20} />
-            <span className="lbl">Ciutkan menu</span>
-          </button>
           <button
             className="side-btn"
-            data-tip="Keluar"
-            aria-label="Keluar"
+            title="Keluar"
             onClick={() => {
               auth.logout();
               nav("/");

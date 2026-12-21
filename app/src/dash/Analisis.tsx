@@ -74,8 +74,8 @@ function Telat({ a }: { a: any }) {
         <Stat label="Presisi · recall" value={`${num(m.presisi, 0)} · ${num(m.recall, 0)}`} unit="%" icon={<ScalesIcon size={18} weight="bold" />}>
           <span className="d">F1 {num(m.f1, 1)}% pada ambang {m.ambang}</span>
         </Stat>
-        <Stat label="Data latih → uji" value={`${num(a.data_latih.n)} → ${num(a.data_uji.n)}`} icon={<ListNumbersIcon size={18} weight="bold" />}>
-          <span className="d">Latih {a.data_latih.dari.slice(0, 4)}–{a.data_latih.sampai.slice(0, 4)}, uji {a.data_uji.dari.slice(0, 4)}</span>
+        <Stat label="Data uji" value={num(a.data_uji.n)} unit="kiriman" icon={<ListNumbersIcon size={18} weight="bold" />}>
+          <span className="d">Tahun {a.data_uji.dari.slice(0, 4)} · dilatih pada {num(a.data_latih.n)} kiriman {a.data_latih.dari.slice(0, 4)}–{a.data_latih.sampai.slice(0, 4)}</span>
         </Stat>
       </div>
 
@@ -83,7 +83,7 @@ function Telat({ a }: { a: any }) {
         <Panel title="Faktor yang memengaruhi keterlambatan" sub="Koefisien regresi logistik (terstandardisasi)" icon={<ScalesIcon size={18} />}
           right={<Legend items={[{ label: "Menaikkan risiko", color: c.s2 }, { label: "Menurunkan risiko", color: c.accent }]} />}
           note="Odds ratio = kelipatan peluang telat untuk kenaikan 1 standar deviasi (fitur angka) atau saat kondisi berlaku (fitur ya/tidak).">
-          <div style={{ height: Math.max(280, coef.length * 32) }}>
+          <div className="chart" style={{ minHeight: Math.max(280, coef.length * 32) }}>
             <ResponsiveContainer>
               <BarChart data={coef} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={c.grid} horizontal={false} />
@@ -124,7 +124,7 @@ function Telat({ a }: { a: any }) {
             </div>
           </Panel>
           <Panel title="Kalibrasi" sub="Prediksi vs kenyataan per desil" icon={<GraphIcon size={18} />} note="Titik dekat garis diagonal berarti persentase prediksi bisa dipercaya.">
-            <div style={{ height: 200 }}>
+            <div className="chart" style={{ minHeight: 200 }}>
               <ResponsiveContainer>
                 <ScatterChart margin={{ top: 6, right: 10, left: -18, bottom: 0 }}>
                   <CartesianGrid stroke={c.grid} />
@@ -200,7 +200,7 @@ function Ramal({ a }: { a: any }) {
       <Panel title="Volume muatan: aktual dan ramalan" sub="Muatan per bulan" icon={<ChartLineUpIcon size={18} />}
         right={<Legend items={[{ label: "Aktual", color: c.ink }, { label: "Model", color: c.text3, dash: true }, { label: "Ramalan", color: c.accent }]} />}
         note="Area biru muda adalah rentang 95% berdasarkan sebaran galat model.">
-        <div style={{ height: 330 }}>
+        <div className="chart" style={{ minHeight: 330 }}>
           <ResponsiveContainer>
             <ComposedChart data={rows} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
               <CartesianGrid {...c.GRID} />
@@ -270,7 +270,7 @@ function Bbm({ a }: { a: any }) {
       </div>
       <Panel title="25 truk dengan efisiensi terendah" sub="Kilometer per liter" icon={<GasPumpIcon size={18} />}
         right={<Legend items={[{ label: "Anomali", color: c.bad }, { label: "Normal", color: c.muted }, { label: "Median armada", color: c.ref, dash: true }]} />}>
-        <div style={{ height: 300 }}>
+        <div className="chart" style={{ minHeight: 300 }}>
           <ResponsiveContainer>
             <BarChart data={trucks} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
               <CartesianGrid {...c.GRID} />
@@ -345,7 +345,7 @@ function Klaster({ a }: { a: any }) {
       <div className="grid g-2-1">
         <Panel title="Peta klaster rute" sub="Pilih kartu di atas untuk menyorot klaster" icon={<GraphIcon size={18} />}
           right={<Legend items={[{ label: sel, color: c.accent }, { label: "Klaster lain", color: c.muted }]} />}>
-          <div style={{ height: 340 }}>
+          <div className="chart" style={{ minHeight: 340 }}>
             <ResponsiveContainer>
               <ScatterChart margin={{ top: 8, right: 12, left: -6, bottom: 8 }}>
                 <CartesianGrid stroke={c.grid} />
@@ -383,7 +383,7 @@ function Klaster({ a }: { a: any }) {
       </div>
       <div className="grid g2">
         <Panel title="Ketepatan waktu per klaster" sub="Rata-rata per klaster" icon={<ChartLineUpIcon size={18} />}>
-          <div style={{ height: 220 }}>
+          <div className="chart" style={{ minHeight: 220 }}>
             <ResponsiveContainer>
               <BarChart data={a.klaster} margin={{ top: 18, right: 12, left: -14, bottom: 0 }}>
                 <CartesianGrid {...c.GRID} />

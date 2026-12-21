@@ -84,7 +84,7 @@ export default function Landing() {
       big: compact(t?.muatan),
       unit: "muatan",
       cap: "Total muatan 2022–2024",
-      txt: `${num(t?.rute_aktif)} rute dan ${num(t?.pelanggan_aktif)} pelanggan dalam satu tabel fakta.`,
+      txt: `${num(t?.rute_aktif)} rute dan ${num(t?.pelanggan_aktif)} pelanggan tersimpan dalam satu tabel fakta, siap dianalisis per bulan, rute, dan pelanggan.`,
       img: "truk",
     },
     {
@@ -94,7 +94,7 @@ export default function Landing() {
       big: num(t?.tepat_waktu_pct, 1),
       unit: "%",
       cap: "Pengiriman tepat waktu",
-      txt: "Selisih jadwal dan aktual jadi bahan model prediksi keterlambatan.",
+      txt: "Selisih antara jadwal dan waktu tiba aktual menjadi bahan utama model prediksi keterlambatan.",
       img: "kontainer",
     },
     {
@@ -104,7 +104,7 @@ export default function Landing() {
       big: num(t?.truk_aktif),
       unit: "truk",
       cap: "Truk yang beroperasi",
-      txt: "Efisiensi BBM per truk dipantau untuk menemukan unit yang boros.",
+      txt: "Efisiensi BBM setiap truk dipantau untuk menemukan unit yang boros sebelum biaya operasional membengkak.",
       img: "crane",
     },
     {
@@ -114,7 +114,7 @@ export default function Landing() {
       big: num(t?.sopir_aktif),
       unit: "sopir",
       cap: "Sopir aktif",
-      txt: "Riwayat telat dan insiden dipakai untuk saran pendampingan sopir.",
+      txt: "Riwayat telat dan insiden di jalan dipakai untuk menyusun saran pendampingan sopir yang tepat sasaran.",
       img: "pelabuhan",
     },
   ];
@@ -181,11 +181,13 @@ export default function Landing() {
           </div>
           <div className="hero-copy">
             <div className="mono rule">Intelligent Logistics Dashboard</div>
-            <h1 className="display">
-              Kirim tepat <span className="hl">waktu</span>, <span className="hl">putuskan</span> pakai data.
+            <h1 className="display hero-title">
+              <span>Pantau armada,</span>
+              <span><span className="hl">prediksi telat</span>,</span>
+              <span>putuskan cepat.</span>
             </h1>
-            <p className="quote-line" style={{ maxWidth: 440, margin: 0 }}>
-              Dashboard cerdas untuk operasional armada truk: memantau {compact(t?.muatan)} perjalanan sepanjang 2022–2024, memprediksi keterlambatan, dan memberi rekomendasi yang bisa langsung dijalankan.
+            <p className="quote-line desc" style={{ maxWidth: 460, margin: 0 }}>
+              Dashboard cerdas untuk armada truk. Pantau {compact(t?.muatan)} perjalanan sepanjang 2022–2024, kenali rute yang rawan telat sebelum berangkat, lalu jalankan rekomendasi yang dihitung langsung dari data.
             </p>
             <div style={{ marginTop: "auto", paddingTop: 48 }}>
               <div className="mono" style={{ marginBottom: 12 }}>
@@ -227,8 +229,8 @@ export default function Landing() {
               <h2 className="display">
                 <span className="hl">Muatan</span>, <span className="hl">rute</span>, <span className="hl">armada</span>. Satu dataset, bukan tiga spreadsheet.
               </h2>
-              <p className="quote-line blue" style={{ maxWidth: 620, marginTop: 28 }}>
-                Sumber: Logistics Operations Database di Kaggle, data operasional perusahaan truk selama tiga tahun. Jarak, berat, dan BBM kami konversi ke km, kg, dan liter; nilai uang tetap dalam dolar AS ($) sesuai dataset.
+              <p className="quote-line blue desc" style={{ maxWidth: 620, marginTop: 28 }}>
+                Sumbernya Logistics Operations Database di Kaggle, berisi data operasional perusahaan truk selama tiga tahun. Jarak, berat, dan BBM kami ubah ke km, kg, dan liter, sedangkan nilai uang tetap dalam dolar AS ($).
               </p>
             </div>
           </div>
@@ -250,7 +252,7 @@ export default function Landing() {
                         {row.big}
                         <small>{row.unit}</small>
                       </div>
-                      <p className="quote-line blue" style={{ margin: 0 }}>
+                      <p className="quote-line blue desc" style={{ margin: 0 }}>
                         {row.txt}
                       </p>
                     </div>
@@ -297,8 +299,8 @@ export default function Landing() {
                 {num(t?.tepat_waktu_pct, 1)}
                 <small>%</small>
               </div>
-              <p className="muted" style={{ margin: "10px 0 0" }}>
-                Pengiriman tiba sesuai jadwal. Inilah angka yang ingin dinaikkan.
+              <p className="muted desc" style={{ margin: "10px 0 0" }}>
+                Porsi pengiriman yang tiba sesuai jadwal. Angka inilah yang ingin kami naikkan lewat dashboard.
               </p>
             </div>
             <div className="card">
@@ -327,8 +329,8 @@ export default function Landing() {
                 {num((model?.auc ?? 0) * 100, 0)}
                 <small>AUC</small>
               </div>
-              <p className="muted" style={{ margin: "10px 0 0" }}>
-                Skor pembeda model keterlambatan pada data uji (50 = menebak acak, 100 = sempurna).
+              <p className="muted desc" style={{ margin: "10px 0 0" }}>
+                Kemampuan model membedakan kiriman tepat dan telat pada data uji. Skor 50 sama dengan menebak acak, 100 berarti sempurna.
               </p>
             </div>
           </div>
@@ -480,8 +482,8 @@ function CekRute() {
           Anda bawa <span className="hl">rutenya</span>.<br />
           Kami bawa <span className="hl">datanya</span>.
         </h2>
-        <p className="quote-line" style={{ maxWidth: 380 }}>
-          Pilih rute dan jenis muatan. Model membaca pola tiga tahun dan langsung menghitung peluang terlambat.
+        <p className="quote-line desc" style={{ maxWidth: 400 }}>
+          Pilih rute, jenis muatan, dan bulan kirim. Model membaca pola tiga tahun, lalu langsung menghitung peluang terlambatnya.
         </p>
       </div>
       <form onSubmit={submit} className="form-grid" aria-label="Cek risiko keterlambatan rute">
@@ -536,7 +538,7 @@ function CekRute() {
           <button className="btn block" type="submit" disabled={!sim}>
             › Cek risiko rute
           </button>
-          <p className="mono muted" style={{ marginTop: 12 }}>
+          <p className="mono muted desc" style={{ marginTop: 12 }}>
             Dihitung di browser Anda. Tidak ada data yang dikirim ke mana pun.
           </p>
         </div>

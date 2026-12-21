@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon, ArrowRightIcon, ArrowsInIcon, ArrowsOutIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, PulseIcon, SquaresFourIcon, XIcon,
 } from "@phosphor-icons/react";
-import { auth, Loading, monthName, num, useData, usd } from "../lib";
+import { auth, Loading, monthName, num, ThemeButton, useData, usd, useTheme } from "../lib";
 
 /* Mode presentasi: jawaban pertanyaan tugas (bagian E) dalam bentuk slide, gaya landing. */
 
@@ -12,6 +12,7 @@ type Slide = { k: string; e?: string; body: ReactNode };
 
 export default function Presentasi() {
   const nav = useNavigate();
+  const { theme } = useTheme();
   const { data } = useData();
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
@@ -43,11 +44,12 @@ export default function Presentasi() {
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
 
   return (
-    <div className="deck">
+    <div className="deck" data-theme={theme}>
       <header className="deck-top">
         <span className="brand"><span className="brand-mark" /><span className="brand-name">HAULMARK</span></span>
         <span className="deck-k">{s.e ? `${s.e} · ` : ""}{s.k}</span>
         <div className="deck-tools">
+          <ThemeButton />
           <button className="icon-btn" onClick={toggleFull} aria-label={full ? "Keluar layar penuh" : "Layar penuh"}>{full ? <ArrowsInIcon size={18} /> : <ArrowsOutIcon size={18} />}</button>
           <button className="icon-btn" onClick={() => nav("/dashboard")} aria-label="Tutup presentasi"><XIcon size={18} /></button>
         </div>

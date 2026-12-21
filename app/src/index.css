@@ -47,7 +47,7 @@
   --radius: 10px;
   --sbw: 248px;
 }
-.app[data-theme="dark"] {
+.app[data-theme="dark"], .deck[data-theme="dark"] {
   color-scheme: dark;
   --bg: #111111;
   --surface: #111111;
@@ -247,7 +247,7 @@ img { display: block; max-width: 100%; }
    huruf lebar kapital, label mono, sudut tegas, tanpa bayangan
    ========================================================= */
 .app { display: grid; grid-template-columns: var(--sbw) minmax(0, 1fr); min-height: 100vh; background: var(--bg); color: var(--text); --sbw: 240px; }
-.app[data-theme="dark"] { color-scheme: dark; }
+.app[data-theme="dark"], .deck[data-theme="dark"] { color-scheme: dark; }
 
 /* sidebar */
 .side { background: var(--surface); border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; z-index: 30; overflow: hidden; }
@@ -520,7 +520,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 /* transisi ganti tema: lingkaran membesar dari tombol (View Transitions),
    cadangan berupa pudar warna; dimatikan bila pengguna memilih kurangi gerak */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-.app.theme-fade, .app.theme-fade * { transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important; }
+.app.theme-fade, .app.theme-fade *, .deck.theme-fade, .deck.theme-fade * { transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important; }
 .theme-ic { display: inline-flex; animation: theme-ic .45s cubic-bezier(.4, 0, .2, 1); }
 @keyframes theme-ic { from { transform: rotate(-90deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {

@@ -84,7 +84,7 @@ export function ThemeButton() {
     const d = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
     if (reduce) return toggle();
     if (!d.startViewTransition) {
-      const app = e.currentTarget.closest(".app");
+      const app = e.currentTarget.closest(".app, .deck");
       app?.classList.add("theme-fade");
       toggle();
       window.setTimeout(() => app?.classList.remove("theme-fade"), 400);

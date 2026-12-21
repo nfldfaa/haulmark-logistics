@@ -71,6 +71,9 @@ export default function Presentasi() {
 
 /* Pecah judul sebelum kata terakhir supaya selalu dua baris */
 const twoLines = (t: string) => {
+  // keterangan dalam kurung jadi baris kedua; selain itu pecah sebelum kata terakhir
+  const i = t.indexOf(" (");
+  if (i > 0) return <>{t.slice(0, i)}<br />{t.slice(i + 1)}</>;
   const w = t.split(" ");
   return w.length < 2 ? t : <>{w.slice(0, -1).join(" ")}<br />{w[w.length - 1]}</>;
 };
@@ -214,7 +217,7 @@ function build(d: any): Slide[] {
             {coef.map((c: any, j: number) => (
               <div key={c.fitur}>
                 <span className="n">0{j + 1}</span>
-                <b>{c.nama}</b>
+                <b>{twoLines(c.nama)}</b>
                 <em className={c.koefisien > 0 ? "up" : "down"}>{c.koefisien > 0 ? "menaikkan" : "menurunkan"} peluang telat ×{num(c.odds_ratio, 2)}</em>
               </div>
             ))}

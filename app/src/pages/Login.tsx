@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { auth, DEMO_USER } from "../lib";
+import { auth, DEMO_USER, ThemeButton } from "../lib";
 import { Brand } from "./Landing";
 
 export default function Login() {
@@ -19,7 +19,7 @@ export default function Login() {
   return (
     <div className="login">
       <div className="login-media" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}img/truk.webp)` }}>
-        <div style={{ position: "absolute", top: 24, left: 24, background: "#fff", padding: "10px 14px" }}>
+        <div style={{ position: "absolute", top: 24, left: 24, background: "var(--surface)", padding: "10px 14px" }}>
           <Brand />
         </div>
         <div className="shade">
@@ -30,6 +30,9 @@ export default function Login() {
         </div>
       </div>
       <form className="login-form" onSubmit={submit} aria-label="Masuk ke dashboard">
+        <div style={{ position: "absolute", top: 20, right: 20 }}>
+          <ThemeButton />
+        </div>
         <span className="bracket">[ Akses manajer operasional ]</span>
         <h1 className="display">
           Masuk ke <span className="hl">dashboard</span>.

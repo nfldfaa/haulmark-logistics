@@ -1,11 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
-import { Badge, num, PageHead, Panel, useData } from "../lib";
+import {
+  ArrowRightIcon, CheckIcon, ClockIcon, CurrencyDollarIcon, GasPumpIcon, LightbulbIcon, SlidersHorizontalIcon, TrendUpIcon, UserIcon, WarehouseIcon,
+} from "@phosphor-icons/react";
+import { Badge, num, PageHead, Panel, prefs, Seg, useData } from "../lib";
 import { featureName, predictRisk, riskLabel, riskLevel } from "../predict";
 
 const DONE_KEY = "lk_rec_done";
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+const CAT_ICON: Record<string, any> = {
+  "Jadwal & rute": ClockIcon, "Armada & BBM": GasPumpIcon, "Harga & margin": CurrencyDollarIcon, Kapasitas: TrendUpIcon, Sopir: UserIcon, Fasilitas: WarehouseIcon,
+};
 
 export default function Rekomendasi() {
   const { data } = useData();
@@ -14,66 +20,58 @@ export default function Rekomendasi() {
   const [cat, setCat] = useState("Semua");
   const [done, setDone] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+      return JSON.parse(prefs.get(DONE_KEY) || "[]");
     } catch {
       return [];
     }
   });
-  useEffect(() => {
-    try {
-      localStorage.setItem(DONE_KEY, JSON.stringify(done));
-    } catch {
-      /* penyimpanan diblokir: tanda selesai hanya bertahan selama halaman terbuka */
-    }
-  }, [done]);
+  useEffect(() => prefs.set(DONE_KEY, JSON.stringify(done)), [done]);
   const list = recs.filter((r: any) => cat === "Semua" || r.kategori === cat);
   const tinggi = recs.filter((r: any) => r.prioritas === "Tinggi").length;
 
   return (
     <>
       <PageHead
-        kode="06 / Decision Support"
-        judul={<>Rekomendasi <span className="hl">keputusan</span></>}
-        desc={`${recs.length} rekomendasi dari hasil analisis, ${tinggi} di antaranya prioritas tinggi. Setiap rekomendasi menyebut bukti datanya dan perkiraan dampaknya.`}
+        icon={<LightbulbIcon size={14} weight="fill" />}
+        kicker="Decision Support"
+        judul="Rekomendasi keputusan"
+        desc={`${recs.length} rekomendasi dari hasil analisis, ${tinggi} prioritas tinggi. Setiap rekomendasi menyebut bukti datanya dan perkiraan dampaknya. ${done.length} sudah ditandai selesai.`}
       />
       <Simulator />
-      <Panel title="Daftar rekomendasi" meta={`${done.length} ditandai selesai`}>
-        <div className="filters" style={{ marginBottom: 14 }}>
-          {cats.map((c) => (
-            <button key={c} className={`btn-ghost ${cat === c ? "active" : ""}`} onClick={() => setCat(c)}>
-              {c}
-            </button>
-          ))}
-        </div>
-        <div style={{ display: "grid", gap: 10 }}>
+      <Panel
+        title="Daftar rekomendasi"
+        sub="Urut dari skor prioritas tertinggi"
+        icon={<LightbulbIcon size={18} />}
+        right={<Seg label="Filter kategori" value={cat} onChange={setCat} options={cats.map((c) => ({ value: c, label: c }))} />}
+        note="Skor prioritas = bobot kategori × (dampak ÷ dampak terbesar di kategori yang sama) × 100. Bobot: jadwal & rute 1,0; armada & BBM 0,9; harga & margin 0,85; kapasitas 0,8; sopir 0,7; fasilitas 0,6. Tanda selesai disimpan di browser ini saja."
+      >
+        <div style={{ display: "grid", gap: 12 }}>
           {list.map((r: any) => {
             const isDone = done.includes(r.id);
+            const I = CAT_ICON[r.kategori] ?? LightbulbIcon;
             return (
-              <article key={r.id} className={`rec ${isDone ? "done" : ""}`}>
-                <div className="rk">{r.id.slice(1)}</div>
-                <div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                    <span className={`badge ${r.prioritas === "Tinggi" ? "solid" : "blue"}`}>Prioritas {r.prioritas.toLowerCase()}</span>
+              <article key={r.id} className={`rec ${r.prioritas === "Tinggi" ? "hi" : ""} ${isDone ? "done" : ""}`}>
+                <div className="rk"><I size={22} weight="duotone" /></div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                    <Badge status={r.prioritas === "Tinggi" ? "kritis" : r.prioritas === "Sedang" ? "waspada" : "info"} icon={false}>Prioritas {r.prioritas.toLowerCase()}</Badge>
                     <span className="badge info">{r.kategori}</span>
-                    <span className="mono muted">Skor {num(r.skor, 0)}</span>
+                    <span style={{ fontSize: 12, color: "var(--text-3)" }}>Skor {num(r.skor, 0)}</span>
                   </div>
                   <h4>{r.judul}</h4>
                   <p className="why">{r.alasan}</p>
-                  <p className="act">{r.tindakan}</p>
+                  <p className="act"><ArrowRightIcon size={14} weight="bold" /><span>{r.tindakan}</span></p>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 12 }}>
-                  <div className="impact">{r.dampak}</div>
-                  <button className="btn-ghost" onClick={() => setDone(isDone ? done.filter((d) => d !== r.id) : [...done, r.id])} aria-pressed={isDone}>
-                    {isDone ? "✓ Selesai" : "Tandai selesai"}
+                <div className="side-col">
+                  <div className="impact"><span>Perkiraan dampak</span>{r.dampak}</div>
+                  <button className="btn-s" onClick={() => setDone(isDone ? done.filter((d) => d !== r.id) : [...done, r.id])} aria-pressed={isDone}>
+                    <CheckIcon size={14} weight="bold" /> {isDone ? "Sudah ditindaklanjuti" : "Tandai selesai"}
                   </button>
                 </div>
               </article>
             );
           })}
         </div>
-        <p className="note">
-          Skor prioritas = bobot kategori × (dampak rekomendasi ÷ dampak terbesar di kategori yang sama) × 100. Bobot: jadwal & rute 1,0; armada & BBM 0,9; harga & margin 0,85; kapasitas 0,8; sopir 0,7; fasilitas 0,6. Tanda selesai disimpan di browser ini saja.
-        </p>
       </Panel>
     </>
   );
@@ -93,75 +91,75 @@ function Simulator() {
     experience: sim.default.experience,
   });
   const out = predictRisk(sim, x);
-  // bandingkan dengan skenario lebih aman: sopir berpengalaman, berangkat Selasa
   const safer = predictRisk(sim, { ...x, experience: Math.max(x.experience, 20), weekday: 1, truck_age: Math.min(x.truck_age, 3) });
   const set = (k: string, v: any) => setX((s) => ({ ...s, [k]: v }));
   const lvl = riskLevel(out.p);
+  const color = `var(--${lvl === "kritis" ? "bad" : lvl === "waspada" ? "warn" : "good"})`;
 
   return (
-    <Panel title="Simulasi keputusan (what-if)" meta="memakai model regresi logistik">
+    <Panel title="Simulasi keputusan (what-if)" sub="Ubah skenario pengiriman, model langsung menghitung peluang terlambat" icon={<SlidersHorizontalIcon size={18} />}>
       <div className="sim">
-        <div className="form-grid">
-          <div className="field full">
-            <label htmlFor="r">Rute</label>
-            <select id="r" value={x.route_id} onChange={(e) => set("route_id", e.target.value)}>
+        <div className="fgrid">
+          <label className="f full">
+            Rute
+            <select className="select" value={x.route_id} onChange={(e) => set("route_id", e.target.value)}>
               {sim.rute.map((r: any) => <option key={r.route_id} value={r.route_id}>{r.label} · {num(r.jarak_km)} km</option>)}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="j">Jenis muatan</label>
-            <select id="j" value={x.load_type} onChange={(e) => set("load_type", e.target.value)}>
+          </label>
+          <label className="f">
+            Jenis muatan
+            <select className="select" value={x.load_type} onChange={(e) => set("load_type", e.target.value)}>
               {sim.jenis_muatan.map((j: string) => <option key={j}>{j}</option>)}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="b">Tipe booking</label>
-            <select id="b" value={x.booking} onChange={(e) => set("booking", e.target.value)}>
+          </label>
+          <label className="f">
+            Tipe booking
+            <select className="select" value={x.booking} onChange={(e) => set("booking", e.target.value)}>
               {sim.booking.map((j: string) => <option key={j}>{j}</option>)}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="m">Bulan kirim</label>
-            <select id="m" value={x.month} onChange={(e) => set("month", Number(e.target.value))}>
+          </label>
+          <label className="f">
+            Bulan kirim
+            <select className="select" value={x.month} onChange={(e) => set("month", Number(e.target.value))}>
               {BULAN.map((b, i) => <option key={b} value={i + 1}>{b}</option>)}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="h">Hari berangkat</label>
-            <select id="h" value={x.weekday} onChange={(e) => set("weekday", Number(e.target.value))}>
+          </label>
+          <label className="f">
+            Hari berangkat
+            <select className="select" value={x.weekday} onChange={(e) => set("weekday", Number(e.target.value))}>
               {HARI.map((b, i) => <option key={b} value={i}>{b}</option>)}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="w">Berat muatan: {num(x.weight_kg)} kg</label>
-            <input id="w" type="range" min={1000} max={21000} step={500} value={x.weight_kg} onChange={(e) => set("weight_kg", Number(e.target.value))} style={{ padding: 0, background: "none" }} />
-          </div>
-          <div className="field">
-            <label htmlFor="ta">Umur truk: {x.truck_age} tahun</label>
-            <input id="ta" type="range" min={0} max={15} value={x.truck_age} onChange={(e) => set("truck_age", Number(e.target.value))} style={{ padding: 0, background: "none" }} />
-          </div>
-          <div className="field full">
-            <label htmlFor="ex">Pengalaman sopir: {x.experience} tahun</label>
-            <input id="ex" type="range" min={0} max={30} value={x.experience} onChange={(e) => set("experience", Number(e.target.value))} style={{ padding: 0, background: "none" }} />
-          </div>
+          </label>
+          <label className="f">
+            <span>Berat muatan: <span className="val">{num(x.weight_kg)} kg</span></span>
+            <input type="range" min={1000} max={21000} step={500} value={x.weight_kg} onChange={(e) => set("weight_kg", Number(e.target.value))} />
+          </label>
+          <label className="f">
+            <span>Umur truk: <span className="val">{x.truck_age} tahun</span></span>
+            <input type="range" min={0} max={15} value={x.truck_age} onChange={(e) => set("truck_age", Number(e.target.value))} />
+          </label>
+          <label className="f full">
+            <span>Pengalaman sopir: <span className="val">{x.experience} tahun</span></span>
+            <input type="range" min={0} max={30} value={x.experience} onChange={(e) => set("experience", Number(e.target.value))} />
+          </label>
         </div>
         <div className="gauge" aria-live="polite">
-          <span className="mono" style={{ color: "#9c9c9c" }}>Peluang terlambat</span>
-          <span className="v">{num(out.p * 100, 0)}%</span>
+          <span style={{ fontSize: 13, color: "var(--text-2)", fontWeight: 500 }}>Peluang terlambat</span>
+          <span className="v" style={{ color }}>{num(out.p * 100, 0)}%</span>
           <span><Badge status={lvl}>{riskLabel(out.p)}</Badge></span>
-          <div className="meter" style={{ background: "#3a3a3a", marginTop: 6 }}><i style={{ width: `${out.p * 100}%` }} /></div>
-          <div style={{ fontSize: 13, color: "#cfcfcf", marginTop: 6 }}>
-            Faktor terbesar:
-            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+          <div className="meter" style={{ marginTop: 4 }}><i style={{ width: `${out.p * 100}%`, background: color }} /></div>
+          <div style={{ fontSize: 13, marginTop: 4 }}>
+            <b>Faktor terbesar</b>
+            <ul>
               {out.contrib.slice(0, 3).map((c) => (
                 <li key={c.fitur}>{featureName(c.fitur)} {c.nilai >= 0 ? "menaikkan" : "menurunkan"} risiko</li>
               ))}
             </ul>
           </div>
-          <div style={{ borderTop: "1px solid #3a3a3a", paddingTop: 10, fontSize: 13, color: "#cfcfcf" }}>
-            <b style={{ color: "#fff" }}>Saran:</b>{" "}
+          <div className="advice">
+            <b>Saran: </b>
             {out.p - safer.p > 0.03
-              ? `pakai sopir berpengalaman (20+ tahun), truk ≤ 3 tahun, dan berangkat Selasa. Peluang telat turun ke ${num(safer.p * 100, 0)}%.`
+              ? `pakai sopir berpengalaman (20+ tahun), truk paling lama 3 tahun, dan berangkat Selasa. Peluang telat turun ke ${num(safer.p * 100, 0)}%.`
               : out.p >= 0.5
                 ? "risiko tetap tinggi meski sopir dan truk diganti. Longgarkan ETA ke pelanggan atau pecah perjalanan dengan relay."
                 : "kombinasi ini sudah termasuk aman. Pertahankan jadwal."}

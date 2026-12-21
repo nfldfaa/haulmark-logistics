@@ -1,9 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  ArrowDownRightIcon, ArrowUpRightIcon, CheckCircleIcon, InfoIcon, MinusIcon, MoonIcon, SunIcon, WarningCircleIcon, WarningIcon,
+} from "@phosphor-icons/react";
 
 export type Insights = any;
 
-const Ctx = createContext<{ data: Insights | null; error: string | null }>({ data: null, error: null });
+/* =========================================================
+   Data
+   ========================================================= */
+const DataCtx = createContext<{ data: Insights | null; error: string | null }>({ data: null, error: null });
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Insights | null>(null);
@@ -17,11 +23,104 @@ export function DataProvider({ children }: { children: ReactNode }) {
       .then(setData)
       .catch((e) => setError(String(e)));
   }, []);
-  return <Ctx.Provider value={{ data, error }}>{children}</Ctx.Provider>;
+  return <DataCtx.Provider value={{ data, error }}>{children}</DataCtx.Provider>;
 }
-export const useData = () => useContext(Ctx);
+export const useData = () => useContext(DataCtx);
 
-/* ---------- format ---------- */
+/* =========================================================
+   Penyimpanan aman (bisa diblokir di beberapa browser)
+   ========================================================= */
+const mem: Record<string, string | null> = {};
+export const safeStore = (kind: "local" | "session") => ({
+  get(k: string) {
+    try {
+      return (kind === "local" ? localStorage : sessionStorage).getItem(k) ?? mem[k] ?? null;
+    } catch {
+      return mem[k] ?? null;
+    }
+  },
+  set(k: string, v: string | null) {
+    mem[k] = v;
+    try {
+      const s = kind === "local" ? localStorage : sessionStorage;
+      if (v == null) s.removeItem(k);
+      else s.setItem(k, v);
+    } catch {
+      /* diabaikan */
+    }
+  },
+});
+const local = safeStore("local");
+const session = safeStore("session");
+
+/* =========================================================
+   Tema terang / gelap
+   ========================================================= */
+type Theme = "light" | "dark";
+const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "light", toggle: () => {} });
+
+function initialTheme(): Theme {
+  const saved = local.get("lk_theme");
+  if (saved === "light" || saved === "dark") return saved;
+  try {
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    local.set("lk_theme", theme);
+  }, [theme]);
+  const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  return <ThemeCtx.Provider value={{ theme, toggle }}>{children}</ThemeCtx.Provider>;
+}
+export const useTheme = () => useContext(ThemeCtx);
+
+export function ThemeButton() {
+  const { theme, toggle } = useTheme();
+  const dark = theme === "dark";
+  return (
+    <button className="icon-btn" onClick={toggle} aria-label={dark ? "Ganti ke mode terang" : "Ganti ke mode gelap"} title={dark ? "Mode terang" : "Mode gelap"}>
+      {dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+    </button>
+  );
+}
+
+
+/* warna grafik per tema (palet kategori divalidasi untuk buta warna) */
+const PALETTE = {
+  light: {
+    accent: "#2b4eff", s2: "#e07b39", s3: "#1f9e89", ink: "#15171c", text2: "#565b67", text3: "#858b98",
+    muted: "#c7cbd4", grid: "#eceef2", axis: "#d5d8df", cursor: "rgba(43,78,255,0.06)", surface: "#ffffff",
+    bad: "#c81e3a", good: "#15803d", ref: "#15171c", band: "#2b4eff",
+  },
+  dark: {
+    accent: "#5b78ff", s2: "#e4752f", s3: "#1fa88e", ink: "#eceef2", text2: "#a7adba", text3: "#7a8191",
+    muted: "#3a404d", grid: "#232831", axis: "#2f3541", cursor: "rgba(91,120,255,0.10)", surface: "#15181e",
+    bad: "#ff6b7f", good: "#34c76f", ref: "#a7adba", band: "#5b78ff",
+  },
+};
+export function useChart() {
+  const { theme } = useTheme();
+  return useMemo(() => {
+    const c = PALETTE[theme];
+    return {
+      ...c,
+      series: [c.accent, c.s2, c.s3],
+      AX: { fill: c.text3, fontSize: 11, fontFamily: "Inter Variable, Inter, sans-serif" },
+      GRID: { stroke: c.grid, vertical: false },
+      axisLine: { stroke: c.axis },
+    };
+  }, [theme]);
+}
+
+/* =========================================================
+   Format angka & tanggal (id-ID)
+   ========================================================= */
 const nf = (d = 0) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: d, minimumFractionDigits: d });
 export const num = (v: number | null | undefined, d = 0) => (v == null ? "–" : nf(d).format(v));
 export const usd = (v: number | null | undefined, d = 0) => (v == null ? "–" : `USD ${nf(d).format(v)}`);
@@ -37,98 +136,135 @@ const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "
 export const monthName = (k: string) => (k ? `${BULAN[Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}` : "");
 export const pctDelta = (cur?: number, prev?: number) => (cur == null || prev == null || prev === 0 ? null : ((cur - prev) / Math.abs(prev)) * 100);
 
-/* ---------- auth demo (hanya di browser, tanpa server) ---------- */
+/* =========================================================
+   Login demo (hanya di browser, tanpa server)
+   ========================================================= */
 export const DEMO_USER = { email: "manajer@lintaskargo.id", password: "logistik2024" };
 const KEY = "lk_session";
-let memSession: string | null = null; // cadangan bila sessionStorage diblokir browser
-const store = {
-  get: () => {
-    try {
-      return sessionStorage.getItem(KEY) ?? memSession;
-    } catch {
-      return memSession;
-    }
-  },
-  set: (v: string | null) => {
-    memSession = v;
-    try {
-      if (v == null) sessionStorage.removeItem(KEY);
-      else sessionStorage.setItem(KEY, v);
-    } catch {
-      /* abaikan */
-    }
-  },
-};
 export const auth = {
   get: (): { email: string; nama: string } | null => {
     try {
-      return JSON.parse(store.get() || "null");
+      return JSON.parse(session.get(KEY) || "null");
     } catch {
       return null;
     }
   },
   login: (email: string, password: string) => {
     if (email.trim().toLowerCase() === DEMO_USER.email && password === DEMO_USER.password) {
-      store.set(JSON.stringify({ email: DEMO_USER.email, nama: "Manajer Operasional" }));
+      session.set(KEY, JSON.stringify({ email: DEMO_USER.email, nama: "Manajer Operasional" }));
       return true;
     }
     return false;
   },
-  logout: () => store.set(null),
+  logout: () => session.set(KEY, null),
+};
+export const prefs = local;
+
+/* =========================================================
+   Komponen UI kecil
+   ========================================================= */
+export const STATUS_LABEL: Record<string, string> = { aman: "Sesuai target", waspada: "Mendekati target", kritis: "Di bawah target", info: "Info" };
+const STATUS_ICON: Record<string, ReactNode> = {
+  aman: <CheckCircleIcon size={14} weight="fill" />,
+  waspada: <WarningIcon size={14} weight="fill" />,
+  kritis: <WarningCircleIcon size={14} weight="fill" />,
+  info: <InfoIcon size={14} weight="fill" />,
 };
 
-/* ---------- small UI ---------- */
-export const STATUS_LABEL: Record<string, string> = { aman: "Sesuai target", waspada: "Mendekati target", kritis: "Di bawah target" };
-export const STATUS_ICON: Record<string, string> = { aman: "●", waspada: "▲", kritis: "■" };
-
-export function Badge({ status, children }: { status: string; children?: ReactNode }) {
+export function Badge({ status, children, icon = true }: { status: string; children?: ReactNode; icon?: boolean }) {
   return (
     <span className={`badge ${status}`}>
-      {STATUS_ICON[status] ? <span aria-hidden>{STATUS_ICON[status]}</span> : null}
+      {icon && STATUS_ICON[status]}
       {children ?? STATUS_LABEL[status] ?? status}
     </span>
   );
 }
 
-export function Delta({ cur, prev, goodUp = true, unit = "%" }: { cur?: number; prev?: number; goodUp?: boolean; unit?: string }) {
+export function Delta({ cur, prev, goodUp = true, suffix = "vs bulan lalu" }: { cur?: number; prev?: number; goodUp?: boolean; suffix?: string }) {
   const d = pctDelta(cur, prev);
   if (d == null) return null;
+  const flat = Math.abs(d) < 0.05;
   const good = goodUp ? d >= 0 : d <= 0;
-  const cls = Math.abs(d) < 0.05 ? "flat" : good ? "up" : "down";
+  const cls = flat ? "flat" : good ? "up" : "down";
   return (
-    <span className={`delta ${cls}`}>
-      {d >= 0 ? "▲" : "▼"} {num(Math.abs(d), 1)}
-      {unit} vs bulan lalu
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+      <span className={`delta ${cls}`}>
+        {flat ? <MinusIcon size={12} weight="bold" /> : d > 0 ? <ArrowUpRightIcon size={12} weight="bold" /> : <ArrowDownRightIcon size={12} weight="bold" />}
+        {num(Math.abs(d), 1)}%
+      </span>
+      {suffix && <span className="d">{suffix}</span>}
     </span>
   );
 }
 
-export function Panel({ title, meta, children, className = "", note }: { title?: ReactNode; meta?: ReactNode; children: ReactNode; className?: string; note?: ReactNode }) {
+export function Panel({
+  title, sub, icon, right, children, className = "", note, style,
+}: { title?: ReactNode; sub?: ReactNode; icon?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; note?: ReactNode; style?: React.CSSProperties }) {
   return (
-    <section className={`panel ${className}`}>
-      {(title || meta) && (
+    <section className={`panel ${className}`} style={style}>
+      {(title || right) && (
         <div className="panel-h">
-          {title ? <h3>{title}</h3> : <span />}
-          {meta ? <span className="mono">{meta}</span> : null}
+          <div className="ttl">
+            {icon && <span className="ic">{icon}</span>}
+            <div>
+              {title && <h3>{title}</h3>}
+              {sub && <div className="sub">{sub}</div>}
+            </div>
+          </div>
+          {right}
         </div>
       )}
       {children}
-      {note ? <p className="note">{note}</p> : null}
+      {note ? (
+        <p className="note">
+          <InfoIcon size={14} />
+          <span>{note}</span>
+        </p>
+      ) : null}
     </section>
   );
 }
 
-export function PageHead({ kode, judul, desc, right }: { kode: string; judul: ReactNode; desc?: ReactNode; right?: ReactNode }) {
+export function PageHead({ icon, kicker, judul, desc, right }: { icon?: ReactNode; kicker: string; judul: ReactNode; desc?: ReactNode; right?: ReactNode }) {
   return (
     <div className="page-head">
-      <div>
-        <span className="mono" style={{ color: "var(--blue)" }}>
-          {kode}
+      <div style={{ minWidth: 0 }}>
+        <span className="kicker">
+          {icon}
+          {kicker}
         </span>
-        <h1 className="display">{judul}</h1>
+        <h1>{judul}</h1>
         {desc ? <p>{desc}</p> : null}
       </div>
       {right}
+    </div>
+  );
+}
+
+export function Stat({ label, value, unit, icon, children, hero = false }: { label: ReactNode; value: ReactNode; unit?: ReactNode; icon?: ReactNode; children?: ReactNode; hero?: boolean }) {
+  return (
+    <div className={`stat ${hero ? "hero" : ""}`}>
+      <div className="top">
+        <span className="lbl">{label}</span>
+        {icon && <span className="ic">{icon}</span>}
+      </div>
+      <span className="v">
+        {value}
+        {unit ? <small>{unit}</small> : null}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+export function Seg<T extends string | number>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string }) {
+  return (
+    <div className="seg" role="tablist" aria-label={label}>
+      {options.map((o) => (
+        <button key={String(o.value)} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -140,7 +276,7 @@ export function Tip({ active, payload, label, fmt }: any) {
       <div className="t">{label ?? payload[0]?.payload?.label}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <i style={{ width: 8, height: 8, background: p.color || p.fill, display: "inline-block" }} />
+          <i style={{ width: 8, height: 8, borderRadius: 2, background: p.color || p.fill, display: "inline-block" }} />
           <span>{p.name}:</span>
           <b>{fmt ? fmt(p.value, p.dataKey) : num(p.value, 1)}</b>
         </div>
@@ -149,16 +285,12 @@ export function Tip({ active, payload, label, fmt }: any) {
   );
 }
 
-export const AX = { stroke: "#8a8a8a", fontSize: 11, fontFamily: "JetBrains Mono, monospace" };
-export const GRID = { stroke: "#ececec", vertical: false };
-export const SERIES = ["#2b4eff", "#e07b39", "#1f9e89"];
-
 export function Legend({ items }: { items: { label: string; color: string; dash?: boolean }[] }) {
   return (
     <div className="legend">
       {items.map((i) => (
         <span key={i.label}>
-          <i style={i.dash ? { background: "none", borderTop: `2px dashed ${i.color}`, height: 0, width: 14 } : { background: i.color }} />
+          <i style={i.dash ? { background: "none", borderTop: `2px dashed ${i.color}`, height: 0, width: 14, borderRadius: 0 } : { background: i.color }} />
           {i.label}
         </span>
       ))}
@@ -169,11 +301,11 @@ export function Legend({ items }: { items: { label: string; color: string; dash?
 export function Loading() {
   const { error } = useData();
   return (
-    <div style={{ padding: 40 }}>
+    <div className="empty">
       {error ? (
-        <p className="err">Data analisis gagal dimuat ({error}). Pastikan file public/data/insights.json sudah dibuat oleh pipeline Python.</p>
+        <span className="err">Data analisis gagal dimuat ({error}). Pastikan file public/data/insights.json sudah dibuat oleh pipeline Python.</span>
       ) : (
-        <p className="mono muted">Memuat data analisis…</p>
+        "Memuat data analisis…"
       )}
     </div>
   );

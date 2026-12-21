@@ -1,173 +1,200 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Link } from "react-router-dom";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AX, Badge, compact, Delta, GRID, monthName, num, PageHead, Panel, Tip, usd, useData } from "../lib";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  ArrowRightIcon, BrainIcon, ChartLineUpIcon, ClockIcon, CurrencyDollarIcon, GasPumpIcon, GaugeIcon, LightbulbIcon, PackageIcon,
+  RoadHorizonIcon, SquaresFourIcon, TableIcon, TrendUpIcon,
+} from "@phosphor-icons/react";
+import { Badge, compact, Delta, monthName, num, PageHead, Panel, Stat, Tip, usd, useChart, useData } from "../lib";
+
+const CAT_ICON: Record<string, any> = {
+  "Jadwal & rute": ClockIcon, "Armada & BBM": GasPumpIcon, "Harga & margin": CurrencyDollarIcon, Kapasitas: TrendUpIcon,
+};
 
 export default function Overview() {
   const { data } = useData();
+  const c = useChart();
   const o = data.overview;
   const cur = o.bulan_ini;
   const prev = o.bulan_lalu;
   const trend = o.tren_bulanan;
-  const recs = data.rekomendasi.slice(0, 3);
+  const recs = data.rekomendasi.slice(0, 4);
   const otdKpi = data.kpi.find((k: any) => k.id === "otd");
   const model = data.analisis.prediksi_telat;
   const fc = data.analisis.peramalan.prediksi[0];
+  const ok = data.kpi.filter((k: any) => k.status === "aman").length;
 
   return (
     <>
       <PageHead
-        kode="01 / Dashboard Overview"
-        judul={<>Ringkasan <span className="hl">operasi</span></>}
-        desc={`Kondisi armada pada ${monthName(cur.bulan)} dibanding ${monthName(prev.bulan)}, ditambah tren tiga tahun dan tindakan yang paling mendesak.`}
-        right={<Link to="/dashboard/rekomendasi" className="btn sm">› Lihat rekomendasi</Link>}
+        icon={<SquaresFourIcon size={14} weight="fill" />}
+        kicker="Dashboard Overview"
+        judul="Ringkasan operasi"
+        desc={`Kondisi armada ${monthName(cur.bulan)} dibanding ${monthName(prev.bulan)}, tren tiga tahun, dan tindakan yang paling mendesak.`}
+        right={
+          <Link to="/dashboard/rekomendasi" className="btn-p">
+            <LightbulbIcon size={16} weight="fill" /> Lihat rekomendasi
+          </Link>
+        }
       />
 
       <div className="grid g4">
-        <div className="stat blue">
-          <span className="mono">Ketepatan waktu · {monthName(cur.bulan)}</span>
-          <span className="v">{num(cur.tepat_waktu_pct, 1)}<small>%</small></span>
+        <Stat hero label={`Ketepatan waktu · ${monthName(cur.bulan)}`} value={num(cur.tepat_waktu_pct, 1)} unit="%" icon={<ClockIcon size={18} weight="bold" />}>
           <span className="d">Target {otdKpi?.target}% · bulan lalu {num(prev.tepat_waktu_pct, 1)}%</span>
-        </div>
-        <div className="stat">
-          <span className="mono muted">Muatan dikirim</span>
-          <span className="v">{num(cur.muatan)}</span>
+        </Stat>
+        <Stat label="Muatan dikirim" value={num(cur.muatan)} icon={<PackageIcon size={18} weight="bold" />}>
           <Delta cur={cur.muatan} prev={prev.muatan} />
-        </div>
-        <div className="stat">
-          <span className="mono muted">Pendapatan</span>
-          <span className="v">{compact(cur.pendapatan)}<small>USD</small></span>
+        </Stat>
+        <Stat label="Pendapatan" value={compact(cur.pendapatan)} unit="USD" icon={<CurrencyDollarIcon size={18} weight="bold" />}>
           <Delta cur={cur.pendapatan} prev={prev.pendapatan} />
-        </div>
-        <div className="stat">
-          <span className="mono muted">Jarak tempuh</span>
-          <span className="v">{compact(cur.km)}<small>km</small></span>
+        </Stat>
+        <Stat label="Jarak tempuh" value={compact(cur.km)} unit="km" icon={<RoadHorizonIcon size={18} weight="bold" />}>
           <span className="d">{num(cur.truk_aktif)} truk · {num(cur.sopir_aktif)} sopir aktif</span>
-        </div>
+        </Stat>
       </div>
 
       <div className="grid g-2-1">
-        <Panel title="Volume muatan per bulan" meta={`${trend[0].label} – ${trend[trend.length - 1].label}`}>
-          <div style={{ height: 250 }}>
+        <Panel title="Volume muatan per bulan" sub={`${trend[0].label} – ${trend[trend.length - 1].label}`} icon={<ChartLineUpIcon size={18} />}>
+          <div style={{ height: 260 }}>
             <ResponsiveContainer>
-              <BarChart data={trend} margin={{ top: 6, right: 6, left: -10, bottom: 0 }} barCategoryGap={2}>
-                <CartesianGrid {...GRID} />
-                <XAxis dataKey="label" tick={AX} interval={5} tickLine={false} axisLine={{ stroke: "#ccc" }} />
-                <YAxis tick={AX} tickLine={false} axisLine={false} />
-                <Tooltip content={<Tip fmt={(v: number) => `${num(v)} muatan`} />} cursor={{ fill: "#f2f2f2" }} />
-                <Bar dataKey="muatan" name="Muatan" fill="#2b4eff" radius={[3, 3, 0, 0]} />
+              <BarChart data={trend} margin={{ top: 6, right: 4, left: -14, bottom: 0 }} barCategoryGap={2}>
+                <CartesianGrid {...c.GRID} />
+                <XAxis dataKey="label" tick={c.AX} interval={5} tickLine={false} axisLine={c.axisLine} />
+                <YAxis tick={c.AX} tickLine={false} axisLine={false} />
+                <Tooltip content={<Tip fmt={(v: number) => `${num(v)} muatan`} />} cursor={{ fill: c.cursor }} />
+                <Bar dataKey="muatan" name="Muatan" fill={c.accent} radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Panel>
-        <Panel title="Butuh perhatian" meta="3 teratas">
-          <div style={{ display: "grid", gap: 12 }}>
-            {recs.map((r: any) => (
-              <div key={r.id} style={{ borderLeft: "2px solid var(--blue)", paddingLeft: 12 }}>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <span className="badge blue">{r.kategori}</span>
-                  <span className="mono muted">{r.prioritas}</span>
-                </div>
-                <div style={{ fontWeight: 600, marginTop: 6 }}>{r.judul}</div>
-                <div className="muted" style={{ fontSize: 13 }}>{r.dampak}</div>
-              </div>
-            ))}
-            <Link to="/dashboard/rekomendasi" className="mono" style={{ color: "var(--blue)" }}>
-              Semua {data.rekomendasi.length} rekomendasi →
+        <Panel title="Butuh perhatian" sub="Rekomendasi prioritas tertinggi" icon={<LightbulbIcon size={18} />}>
+          <div className="list">
+            {recs.map((r: any) => {
+              const I = CAT_ICON[r.kategori] ?? LightbulbIcon;
+              return (
+                <Link key={r.id} to="/dashboard/rekomendasi" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
+                  <span className="ic"><I size={16} weight="bold" /></span>
+                  <span>
+                    <div className="t">{r.judul}</div>
+                    <div className="s">{r.dampak}</div>
+                  </span>
+                  <Badge status={r.prioritas === "Tinggi" ? "kritis" : "waspada"} icon={false}>{r.prioritas}</Badge>
+                </Link>
+              );
+            })}
+          </div>
+          <Link to="/dashboard/rekomendasi" className="link" style={{ marginTop: 10 }}>
+            Semua {data.rekomendasi.length} rekomendasi <ArrowRightIcon size={14} weight="bold" />
+          </Link>
+        </Panel>
+      </div>
+
+      <div className="grid g-2-1">
+        <Panel title="Ketepatan waktu per bulan" sub="Persentase pengiriman yang tiba sesuai jadwal" icon={<ClockIcon size={18} />} note={`Garis putus-putus adalah target ${otdKpi?.target ?? 90}%.`}>
+          <div style={{ height: 230 }}>
+            <ResponsiveContainer>
+              <AreaChart data={trend} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="otdg" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor={c.accent} stopOpacity={0.22} />
+                    <stop offset="100%" stopColor={c.accent} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...c.GRID} />
+                <XAxis dataKey="label" tick={c.AX} interval={5} tickLine={false} axisLine={c.axisLine} />
+                <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={[0, 100]} unit="%" />
+                <ReferenceLine y={otdKpi?.target ?? 90} stroke={c.ref} strokeDasharray="4 4" />
+                <Tooltip content={<Tip fmt={(v: number) => `${num(v, 1)}%`} />} />
+                <Area dataKey="tepat_waktu_pct" name="Tepat waktu" stroke={c.accent} strokeWidth={2} fill="url(#otdg)" activeDot={{ r: 5 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </Panel>
+        <Panel title="Sinyal kecerdasan" sub="Ringkasan hasil model" icon={<BrainIcon size={18} />}>
+          <div className="list">
+            <Link to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
+              <span className="ic"><BrainIcon size={16} weight="bold" /></span>
+              <span>
+                <div className="t">Prediksi telat · AUC {num(model.metrik.auc, 2)}</div>
+                <div className="s">Akurasi {num(model.metrik.akurasi, 1)}% vs tebakan dasar {num(model.metrik.akurasi_baseline, 1)}%</div>
+              </span>
+              <span />
+            </Link>
+            <Link to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
+              <span className="ic"><TrendUpIcon size={16} weight="bold" /></span>
+              <span>
+                <div className="t">Ramalan {fc.label}: {num(fc.prediksi)} muatan</div>
+                <div className="s">Rentang {num(fc.bawah)}–{num(fc.atas)} · meleset rata-rata {num(data.analisis.peramalan.mape_uji_pct, 1)}%</div>
+              </span>
+              <span />
+            </Link>
+            <Link to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
+              <span className="ic"><GasPumpIcon size={16} weight="bold" /></span>
+              <span>
+                <div className="t">{data.analisis.anomali_bbm.jumlah_anomali} truk boros BBM</div>
+                <div className="s">Efisiensinya jauh di bawah median armada</div>
+              </span>
+              <span />
             </Link>
           </div>
         </Panel>
       </div>
 
-      <div className="grid g-2-1">
-        <Panel title="Ketepatan waktu per bulan" meta="% pengiriman tepat waktu" note="Garis putus-putus adalah target 90%.">
-          <div style={{ height: 220 }}>
-            <ResponsiveContainer>
-              <LineChart data={trend} margin={{ top: 6, right: 10, left: -14, bottom: 0 }}>
-                <CartesianGrid {...GRID} />
-                <XAxis dataKey="label" tick={AX} interval={5} tickLine={false} axisLine={{ stroke: "#ccc" }} />
-                <YAxis tick={AX} tickLine={false} axisLine={false} domain={[0, 100]} unit="%" />
-                <ReferenceLine y={otdKpi?.target ?? 90} stroke="#1a1a1a" strokeDasharray="4 4" />
-                <Tooltip content={<Tip fmt={(v: number) => `${num(v, 1)}%`} />} />
-                <Line dataKey="tepat_waktu_pct" name="Tepat waktu" stroke="#2b4eff" strokeWidth={2} dot={false} activeDot={{ r: 5 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </Panel>
-        <Panel title="Sinyal kecerdasan" meta="ringkas">
-          <div style={{ display: "grid", gap: 16 }}>
-            <div>
-              <div className="mono muted">Model prediksi telat</div>
-              <div className="display" style={{ fontSize: 28 }}>AUC {num(model.metrik.auc, 2)}</div>
-              <div className="muted" style={{ fontSize: 13 }}>
-                Akurasi {num(model.metrik.akurasi, 1)}% vs tebakan dasar {num(model.metrik.akurasi_baseline, 1)}%
-              </div>
-            </div>
-            <div>
-              <div className="mono muted">Ramalan {fc.label}</div>
-              <div className="display" style={{ fontSize: 28 }}>{num(fc.prediksi)} muatan</div>
-              <div className="muted" style={{ fontSize: 13 }}>Rentang {num(fc.bawah)}–{num(fc.atas)} · MAPE uji {num(data.analisis.peramalan.mape_uji_pct, 1)}%</div>
-            </div>
-            <div>
-              <div className="mono muted">Anomali BBM</div>
-              <div className="display" style={{ fontSize: 28 }}>{data.analisis.anomali_bbm.jumlah_anomali} truk</div>
-              <div className="muted" style={{ fontSize: 13 }}>Efisiensi jauh di bawah median armada</div>
-            </div>
-            <Link to="/dashboard/analisis" className="mono" style={{ color: "var(--blue)" }}>Buka analisis cerdas →</Link>
-          </div>
-        </Panel>
-      </div>
-
       <div className="grid g2">
-        <Panel title="Status KPI bulan ini" meta={monthName(cur.bulan)}>
-          <table className="tbl">
-            <thead>
-              <tr><th>Indikator</th><th className="num">Nilai</th><th className="num">Target</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-              {data.kpi.map((k: any) => (
-                <tr key={k.id}>
-                  <td>{k.nama}</td>
-                  <td className="num">{num(k.nilai, k.satuan.includes("USD") ? 2 : 1)} <span className="muted">{k.satuan}</span></td>
-                  <td className="num">{num(k.target, k.satuan.includes("USD") ? 2 : 1)}</td>
-                  <td><Badge status={k.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Panel title="Status KPI bulan ini" sub={`${ok} dari ${data.kpi.length} indikator sesuai target`} icon={<GaugeIcon size={18} />} right={<Link to="/dashboard/kpi" className="link">Detail <ArrowRightIcon size={14} weight="bold" /></Link>}>
+          <div className="tbl-wrap" style={{ maxHeight: "none" }}>
+            <table className="tbl">
+              <thead>
+                <tr><th>Indikator</th><th className="num">Nilai</th><th className="num">Target</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {data.kpi.map((k: any) => {
+                  const d = k.satuan.includes("USD") ? 2 : k.satuan === "%" || k.satuan === "km/L" ? 1 : 0;
+                  return (
+                    <tr key={k.id}>
+                      <td>{k.nama}</td>
+                      <td className="num"><b>{num(k.nilai, d)}</b> <span className="muted" style={{ fontSize: 12 }}>{k.satuan}</span></td>
+                      <td className="num">{num(k.target, d)}</td>
+                      <td><Badge status={k.status} /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Panel>
-        <Panel title="Perbandingan per tahun" meta="seluruh data">
-          <table className="tbl">
-            <thead>
-              <tr><th>Tahun</th><th className="num">Muatan</th><th className="num">Pendapatan</th><th className="num">Tepat waktu</th><th className="num">Truk</th></tr>
-            </thead>
-            <tbody>
-              {o.per_tahun.map((y: any) => (
-                <tr key={y.tahun}>
-                  <td><b>{y.tahun}</b></td>
-                  <td className="num">{num(y.muatan)}</td>
-                  <td className="num">{usd(y.pendapatan)}</td>
-                  <td className="num">{num(y.tepat_waktu_pct, 1)}%</td>
-                  <td className="num">{num(y.truk_aktif)}</td>
+        <Panel title="Perbandingan per tahun" sub="Seluruh periode data" icon={<TableIcon size={18} />}>
+          <div className="tbl-wrap" style={{ maxHeight: "none" }}>
+            <table className="tbl">
+              <thead>
+                <tr><th>Tahun</th><th className="num">Muatan</th><th className="num">Pendapatan</th><th className="num">Tepat waktu</th></tr>
+              </thead>
+              <tbody>
+                {o.per_tahun.map((y: any) => (
+                  <tr key={y.tahun}>
+                    <td><b>{y.tahun}</b></td>
+                    <td className="num">{num(y.muatan)}</td>
+                    <td className="num">{usd(y.pendapatan)}</td>
+                    <td className="num">{num(y.tepat_waktu_pct, 1)}%</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td><b>Total</b></td>
+                  <td className="num"><b>{num(o.total.muatan)}</b></td>
+                  <td className="num"><b>{usd(o.total.pendapatan)}</b></td>
+                  <td className="num"><b>{num(o.total.tepat_waktu_pct, 1)}%</b></td>
                 </tr>
-              ))}
-              <tr>
-                <td><b>Total</b></td>
-                <td className="num"><b>{num(o.total.muatan)}</b></td>
-                <td className="num"><b>{usd(o.total.pendapatan)}</b></td>
-                <td className="num"><b>{num(o.total.tepat_waktu_pct, 1)}%</b></td>
-                <td className="num"><b>{num(o.total.truk_aktif)}</b></td>
-              </tr>
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
           <div style={{ marginTop: 16 }}>
-            <div className="mono muted" style={{ marginBottom: 8 }}>Pendapatan per bulan (USD)</div>
-            <div style={{ height: 110 }}>
+            <div className="sub" style={{ fontSize: 12.5, color: "var(--text-3)", marginBottom: 6 }}>Pendapatan per bulan (USD)</div>
+            <div style={{ height: 100 }}>
               <ResponsiveContainer>
                 <BarChart data={trend} margin={{ top: 0, right: 0, left: 0, bottom: 0 }} barCategoryGap={2}>
                   <XAxis dataKey="label" hide />
-                  <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: "#f2f2f2" }} />
-                  <Bar dataKey="pendapatan" name="Pendapatan" fill="#1a1a1a" radius={[2, 2, 0, 0]} />
+                  <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: c.cursor }} />
+                  <Bar dataKey="pendapatan" name="Pendapatan" fill={c.s3} radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

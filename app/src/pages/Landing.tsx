@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { compact, num, useData, monthName } from "../lib";
+import { compact, num, useData, monthName, ThemeButton } from "../lib";
 import { predictRisk, riskLabel, riskLevel } from "../predict";
 
 const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
@@ -134,9 +134,10 @@ export default function Landing() {
           <a href="#cek">Cek rute</a>
         </nav>
         <div className="nav-right">
-          <span className="mono muted" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="mono muted hide-sm" style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="dot" /> {data?.meta?.data_contoh ? "Data contoh" : "Data 2022–2024"}
           </span>
+          <ThemeButton />
           <Link to="/masuk" className="btn-dark">
             Masuk dashboard
           </Link>
@@ -288,7 +289,7 @@ export default function Landing() {
             <div className="card">
               <span className="mono">Tepat waktu</span>
               <div className="art">
-                <svg width="110" height="100" viewBox="0 0 110 100" fill="none" stroke="#1a1a1a" strokeDasharray="3 3" aria-hidden>
+                <svg width="110" height="100" viewBox="0 0 110 100" fill="none" stroke="currentColor" strokeDasharray="3 3" aria-hidden>
                   <path d="M10 40 L45 25 L80 40 L45 55 Z M10 40 V75 L45 90 V55 M80 40 V75 L45 90" />
                   <path d="M45 25 L75 10 L105 25 L75 40" />
                 </svg>
@@ -316,7 +317,7 @@ export default function Landing() {
             <div className="card">
               <span className="mono">Kemampuan prediksi</span>
               <div className="art">
-                <svg width="130" height="130" viewBox="0 0 130 130" fill="none" stroke="#1a1a1a" strokeDasharray="3 3" aria-hidden>
+                <svg width="130" height="130" viewBox="0 0 130 130" fill="none" stroke="currentColor" strokeDasharray="3 3" aria-hidden>
                   <circle cx="65" cy="65" r="62" />
                   <circle cx="65" cy="65" r="46" />
                   <circle cx="65" cy="65" r="30" />

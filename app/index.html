@@ -7,6 +7,15 @@
     <meta name="description" content="LintasKargo: Intelligent Logistics Dashboard untuk memantau, menganalisis, dan merekomendasikan keputusan operasional armada truk." />
     <title>LintasKargo · Intelligent Logistics Dashboard</title>
     <meta name="claude:search" content="Landing page dan dashboard Intelligent Logistics berbahasa Indonesia untuk armada truk. Pengguna masuk dengan akun demo lalu melihat ringkasan, KPI, visualisasi, monitoring data, analisis cerdas, dan rekomendasi keputusan. Tampilan hitam-putih dengan aksen biru dan huruf lebar tebal." />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("lk_theme");
+          if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

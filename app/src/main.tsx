@@ -6,16 +6,18 @@ import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./index.css";
-import { DataProvider } from "./lib";
+import { DataProvider, ThemeProvider } from "./lib";
 import { AppRoutes, ScrollTop } from "./App";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <ThemeProvider>
     <DataProvider>
       <HashRouter>
         <ScrollTop />
         <AppRoutes />
       </HashRouter>
     </DataProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

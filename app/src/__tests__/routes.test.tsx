@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import fs from "node:fs";
 import path from "node:path";
-import { DataProvider } from "../lib";
+import { DataProvider, ThemeProvider } from "../lib";
 import { AppRoutes } from "../App";
 import { predictRisk } from "../predict";
 
@@ -61,6 +61,17 @@ describe("setiap halaman tampil tanpa error", () => {
     const calls = spy.mock.calls.filter((c) => !String(c[0]).includes("width("));
     spy.mockRestore();
     expect(calls.map((c) => String(c[0]).slice(0, 200))).toEqual([]);
+    cleanup();
+  });
+  it("tombol tema dan ciutkan sidebar berfungsi", async () => {
+    const { container } = render(<ThemeProvider><DataProvider><MemoryRouter initialEntries={["/dashboard"]}><AppRoutes /></MemoryRouter></DataProvider></ThemeProvider>);
+    await screen.findByText("Ringkasan operasi", {}, { timeout: 4000 });
+    const before = document.documentElement.dataset.theme;
+    fireEvent.click(screen.getByRole("button", { name: /Ganti ke mode/ }));
+    expect(document.documentElement.dataset.theme).not.toEqual(before);
+    fireEvent.click(screen.getByRole("button", { name: "Ciutkan sidebar" }));
+    expect(container.querySelector(".app")?.className).toContain("collapsed");
+    expect(screen.getByRole("button", { name: "Lebarkan sidebar" })).toBeTruthy();
     cleanup();
   });
   it("simulator menghasilkan peluang yang masuk akal", () => {

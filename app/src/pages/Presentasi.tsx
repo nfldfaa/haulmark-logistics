@@ -146,7 +146,7 @@ function build(d: any): Slide[] {
           <H a="Siapa yang" b="memakainya?" />
           <div className="s-cards c3">
             {[
-              ["01", "Manajer operasional & dispatcher", "Menyusun jadwal, memilih rute dan sopir, memantau pengiriman harian."],
+              ["01", "Manajer operasional", "Menyusun jadwal, memilih rute dan sopir, memantau pengiriman harian."],
               ["02", "Manajer armada", "Mengawasi truk, efisiensi BBM, perawatan, dan downtime."],
               ["03", "Manajemen", "Melihat pendapatan, margin, kapasitas, dan arah keputusan bisnis."],
             ].map(([nn, t, p]) => (

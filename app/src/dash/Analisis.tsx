@@ -72,7 +72,7 @@ function Telat({ a }: { a: any }) {
           <span className="d">Tebakan dasar {num(m.akurasi_baseline, 1)}%</span>
         </Stat>
         <Stat label="Presisi · recall" value={`${num(m.presisi, 0)} · ${num(m.recall, 0)}`} unit="%" icon={<ScalesIcon size={18} weight="bold" />}>
-          <span className="d">F1 {num(m.f1, 1)}% pada ambang {m.ambang}</span>
+          <span className="d">F1 {num(m.f1, 1)}% pada ambang {num(m.ambang, 1)}</span>
         </Stat>
         <Stat label={`Data uji ${a.data_uji.dari.slice(0, 4)}`} value={num(a.data_uji.n)} unit="kiriman" icon={<ListNumbersIcon size={18} weight="bold" />}>
           <span className="d">dilatih pada {num(a.data_latih.n)} kiriman {a.data_latih.dari.slice(0, 4)}–{a.data_latih.sampai.slice(0, 4)}</span>
@@ -82,12 +82,12 @@ function Telat({ a }: { a: any }) {
       <div className="grid g-2-1">
         <Panel title="Faktor yang memengaruhi keterlambatan" sub="Koefisien regresi logistik (terstandardisasi)" icon={<ScalesIcon size={18} />}
           right={<Legend items={[{ label: "Menaikkan risiko", color: c.s2 }, { label: "Menurunkan risiko", color: c.accent }]} />}
-          note="Odds ratio = kelipatan peluang telat untuk kenaikan 1 standar deviasi (fitur angka) atau saat kondisi berlaku (fitur ya/tidak).">
+          note="Bilah ke kanan menaikkan peluang telat, ke kiri menurunkannya. Makin panjang, makin kuat pengaruhnya. Arahkan kursor untuk melihat odds ratio, yaitu kelipatan peluang telat per kenaikan 1 standar deviasi atau saat kondisi berlaku.">
           <div className="chart" style={{ minHeight: Math.max(280, coef.length * 32) }}>
             <ResponsiveContainer>
               <BarChart data={coef} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={c.grid} horizontal={false} />
-                <XAxis type="number" tick={c.AX} tickLine={false} axisLine={c.axisLine} />
+                <XAxis type="number" tick={c.AX} tickLine={false} axisLine={c.axisLine} domain={[(m: number) => Math.floor(m * 4) / 4, (m: number) => Math.ceil(m * 4) / 4]} tickFormatter={(x: number) => num(x, 2)} />
                 <YAxis type="category" dataKey="nama" tick={{ ...c.AX, fontSize: 11 }} width={220} tickLine={false} axisLine={false} />
                 <ReferenceLine x={0} stroke={c.ref} />
                 <Tooltip

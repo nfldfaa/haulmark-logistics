@@ -535,6 +535,13 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .dt-filter:focus-within { border-color: var(--text); }
 .dt-count { margin-left: auto; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); display: inline-flex; gap: 10px; align-items: center; white-space: nowrap; }
 .dt-count button { border: 0; background: none; color: var(--accent); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; padding: 0; }
+/* Panel sempit: pencarian satu baris penuh, filter berbagi baris kedua dengan lebar sama (tidak patah acak) */
+.dt { container-type: inline-size; }
+@container (max-width: 640px) {
+  .dt-search { flex: 1 1 100%; max-width: none; }
+  .dt-filter { flex: 1 1 0; min-width: 0; }
+  .dt-filter select { flex: 1; min-width: 0; text-overflow: ellipsis; }
+}
 .th-sort { border: 0; background: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 th.num .th-sort { flex-direction: row-reverse; }
 .th-sort svg { color: var(--text-3); }
@@ -866,3 +873,9 @@ table.tbl td .badge, .kpi-foot .badge, .kv .badge { min-width: 142px; }
 .cell2.r { text-align: right; }
 .bar-cell { display: grid; grid-template-columns: 1fr 52px; align-items: center; gap: 10px; }
 .bar-cell span { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* Legenda grafik "kapan telat" */
+.when-legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; color: var(--text-3); }
+.when-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.when-legend i { width: 10px; height: 10px; display: inline-block; }
+.when-legend i.dash { width: 16px; height: 0; border-top: 1.5px dashed; background: none !important; }

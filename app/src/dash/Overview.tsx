@@ -188,7 +188,7 @@ export default function Overview() {
           <div className="mini-h">Pendapatan per tahun</div>
           <div className="chart" style={{ minHeight: 160 }}>
             <ResponsiveContainer>
-              <BarChart data={o.per_tahun} layout="vertical" margin={{ top: 0, right: 64, left: 0, bottom: 0 }} barCategoryGap={10}>
+              <BarChart data={o.per_tahun} layout="vertical" margin={{ top: 0, right: 100, left: 0, bottom: 0 }} barCategoryGap={10} barSize={28}>
                 <XAxis type="number" hide />
                 <YAxis type="category" dataKey="tahun" tick={c.AX} tickLine={false} axisLine={false} width={40} />
                 <Tooltip content={<Tip fmt={(v: number) => usd(v)} />} cursor={{ fill: c.cursor }} />

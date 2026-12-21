@@ -86,6 +86,7 @@ export default function Visualisasi() {
             <div className="when">
               <WhenChart title="Per hari berangkat" rows={DAYS.map((d) => ({ k: d, label: DAY_FULL[d], v: dayAvg[d] }))} avg={allAvg} />
               <WhenChart title="Per bulan" rows={MONTHS.map((m) => ({ k: m, label: MONTH_FULL[m], v: monAvg[m] }))} avg={allAvg} />
+              <WhenLegend />
             </div>
           ) : (
             <>
@@ -151,8 +152,8 @@ export default function Visualisasi() {
           <div className="chart" style={{ minHeight: 150 }}>
             <ResponsiveContainer>
               <BarChart data={v.distribusi_telat} margin={{ top: 4, right: 0, left: -24, bottom: 0 }}>
-                <XAxis dataKey="rentang" tick={{ ...c.AX, fontSize: 9.5 }} tickLine={false} interval={0} axisLine={c.axisLine} />
-                <YAxis tick={c.AX} tickLine={false} axisLine={false} />
+                <XAxis dataKey="rentang" tick={{ ...c.AX, fontSize: 9.5 }} tickLine={false} interval={0} axisLine={c.axisLine} tickFormatter={shortRange} />
+                <YAxis tick={c.AX} tickLine={false} axisLine={false} tickFormatter={(x: number) => num(x)} />
                 <Tooltip content={<Tip fmt={(x: number) => `${num(x)} pengiriman`} />} cursor={{ fill: c.cursor }} />
                 <Bar dataKey="jumlah" name="Pengiriman telat" fill={c.s2} radius={0} />
               </BarChart>
@@ -180,7 +181,7 @@ export default function Visualisasi() {
             <ResponsiveContainer>
               <ScatterChart margin={{ top: 8, right: 12, left: -6, bottom: 8 }}>
                 <CartesianGrid stroke={c.grid} />
-                <XAxis type="number" dataKey="jarak_km" name="Jarak" unit=" km" tick={c.AX} tickLine={false} axisLine={c.axisLine} />
+                <XAxis type="number" dataKey="jarak_km" name="Jarak" tick={c.AX} tickFormatter={(x: number) => `${num(x)} km`} tickLine={false} axisLine={c.axisLine} />
                 <YAxis type="number" dataKey="tepat_waktu_pct" name="Tepat waktu" unit="%" tick={c.AX} tickLine={false} axisLine={false} domain={[0, 100]} />
                 <ZAxis dataKey="pengiriman" range={[50, 260]} />
                 <Tooltip
@@ -209,7 +210,7 @@ export default function Visualisasi() {
               <LineChart data={fuel} margin={{ top: 6, right: 10, left: -10, bottom: 0 }}>
                 <CartesianGrid {...c.GRID} />
                 <XAxis dataKey="label" tick={c.AX} interval={year === "semua" ? 5 : 1} tickLine={false} axisLine={c.axisLine} />
-                <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={["auto", "auto"]} tickFormatter={(x) => num(x, 2)} />
+                <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={[(m: number) => Math.floor(m * 10) / 10, (m: number) => Math.ceil(m * 10) / 10]} tickCount={5} allowDecimals tickFormatter={(x) => num(x, 2)} />
                 <Tooltip content={<Tip fmt={(x: number) => `USD ${num(x, 3)}/L`} />} />
                 <Line dataKey="usd_per_liter" name="Harga BBM" stroke={c.s2} strokeWidth={2} dot={false} activeDot={{ r: 5 }} />
               </LineChart>
@@ -267,6 +268,11 @@ export default function Visualisasi() {
 function WhenChart({ title, rows, avg }: { title: string; rows: { k: string; label: string; v: number }[]; avg: number }) {
   const c = useChart();
   const max = Math.max(...rows.map((r) => r.v));
+  // sumbu Y dengan langkah rapi supaya angka tidak bertumpuk
+  const step = max > 45 ? 20 : 15;
+  const top = Math.ceil((max + 6) / step) * step;
+  const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
+  const tone = (v: number) => (v === max ? c.bad : v > avg ? c.s2 : c.muted);
   return (
     <div className="when-c">
       <div className="mini-h" style={{ marginTop: 0 }}>{title}</div>
@@ -275,16 +281,31 @@ function WhenChart({ title, rows, avg }: { title: string; rows: { k: string; lab
           <BarChart data={rows} margin={{ top: 22, right: 4, left: -22, bottom: 0 }} barCategoryGap="18%">
             <CartesianGrid {...c.GRID} />
             <XAxis dataKey="k" tick={c.AX} tickLine={false} axisLine={c.axisLine} interval={0} />
-            <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={[0, Math.ceil((max + 8) / 10) * 10]} unit="%" />
+            <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={[0, top]} ticks={ticks} unit="%" />
             <ReferenceLine y={avg} stroke={c.ref} strokeDasharray="4 4" />
             <Tooltip cursor={{ fill: c.cursor }} content={<Tip fmt={(x: number) => `${num(x, 1)}%`} lbl={(p: any) => p?.label} />} />
             <Bar dataKey="v" name="Telat" radius={0}>
-              {rows.map((r) => <Cell key={r.k} fill={r.v === max ? c.bad : r.v > avg ? c.accent : c.muted} />)}
+              {rows.map((r) => <Cell key={r.k} fill={tone(r.v)} />)}
               <LabelList dataKey="v" position="top" formatter={(x: any) => `${num(x, 0)}`} style={{ fontSize: 10, fill: c.text2, fontFamily: "JetBrains Mono, monospace" }} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
+    </div>
+  );
+}
+
+/* Label rentang dipendekkan supaya tidak bertabrakan di panel sempit; teks lengkap ada di tooltip */
+const shortRange = (t: string) => t.replace(/\s?mnt/g, "m").replace(/\s?jam/g, "j");
+
+function WhenLegend() {
+  const c = useChart();
+  return (
+    <div className="when-legend" aria-hidden>
+      <span><i style={{ background: c.bad }} />Paling sering telat</span>
+      <span><i style={{ background: c.s2 }} />Di atas rata-rata</span>
+      <span><i style={{ background: c.muted }} />Di bawah rata-rata</span>
+      <span><i className="dash" style={{ borderColor: c.ref }} />Rata-rata armada</span>
     </div>
   );
 }

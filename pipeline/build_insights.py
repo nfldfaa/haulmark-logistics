@@ -124,6 +124,22 @@ def to_bool(s):
     return s.astype(str).str.strip().str.lower().isin(["true", "1", "yes", "y", "t"])
 
 
+STATE_NAME = {
+    "AL": "Alabama", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware",
+    "FL": "Florida", "GA": "Georgia", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky",
+    "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi",
+    "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico",
+    "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania",
+    "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont",
+    "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming", "DC": "District of Columbia",
+}
+# wilayah sensus AS
+STATE_REGION = {**{k: "Timur Laut" for k in ["CT", "ME", "MA", "NH", "RI", "VT", "NJ", "NY", "PA"]},
+                **{k: "Tengah Barat" for k in ["IL", "IN", "MI", "OH", "WI", "IA", "KS", "MN", "MO", "NE", "ND", "SD"]},
+                **{k: "Selatan" for k in ["DE", "FL", "GA", "MD", "NC", "SC", "VA", "DC", "WV", "AL", "KY", "MS", "TN", "AR", "LA", "OK", "TX"]},
+                **{k: "Barat" for k in ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY", "AK", "CA", "HI", "OR", "WA"]}}
+
+
 def r(x, n=2):
     if x is None or (isinstance(x, float) and (np.isnan(x) or np.isinf(x))):
         return None
@@ -309,7 +325,11 @@ def main(raw, out):
     fuel_price = fuel.assign(month=month_key(fuel["date"])).groupby("month")["price"].mean()
     cust = f.groupby("customer_id")["total_revenue"].sum().nlargest(8).reset_index().merge(
         customers[["customer_id", "customer_name", "customer_type"]], on="customer_id", how="left")
-    st = dv.groupby("state").agg(pengiriman=("trip_id", "count"), tepat_waktu=("on_time", "mean")).reset_index()
+    st = dv.groupby("state").agg(
+        pengiriman=("trip_id", "count"), tepat_waktu=("on_time", "mean"), kota=("city", "nunique"),
+        pendapatan=("total_revenue", "sum"), jarak=("distance_km", "mean"), detensi=("detention_min", "mean"),
+        telat_menit=("delay_min", lambda s: s[s > 0].median())).reset_index()
+    st["kota_utama"] = st["state"].map(dv.groupby("state")["city"].agg(lambda s: s.value_counts().index[0]))
     viz = {
         "pendapatan_per_jenis": rev_by_type,
         "jenis_muatan": sorted(lt.columns.astype(str).tolist()),
@@ -327,8 +347,12 @@ def main(raw, out):
                       for m, v in fuel_price.items()],
         "pelanggan_teratas": [{"nama": str(row.customer_name), "tipe": str(row.customer_type),
                                "pendapatan": r(row.total_revenue, 0)} for row in cust.itertuples()],
-        "per_negara_bagian": [{"state": str(row.state), "pengiriman": int(row.pengiriman),
-                               "tepat_waktu_pct": r(row.tepat_waktu * 100, 1)}
+        "per_negara_bagian": [{"state": str(row.state), "nama": STATE_NAME.get(str(row.state), str(row.state)),
+                               "wilayah": STATE_REGION.get(str(row.state), "Lainnya"),
+                               "pengiriman": int(row.pengiriman), "porsi_pct": r(row.pengiriman / st["pengiriman"].sum() * 100, 1),
+                               "tepat_waktu_pct": r(row.tepat_waktu * 100, 1), "kota": int(row.kota), "kota_utama": str(row.kota_utama),
+                               "pendapatan": r(row.pendapatan, 0), "jarak_km": r(row.jarak, 0),
+                               "detensi_menit": r(row.detensi, 0), "telat_median_menit": r(row.telat_menit, 0)}
                               for row in st.sort_values("pengiriman", ascending=False).itertuples()],
         "sebaran_rute": [{"rute": row.label, "jarak_km": r(row.jarak_km, 0),
                           "tepat_waktu_pct": r(row.tepat_waktu * 100, 1),

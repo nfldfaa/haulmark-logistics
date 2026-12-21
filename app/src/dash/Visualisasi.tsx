@@ -1,16 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from "react";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
+  Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
 } from "recharts";
 import {
   ChartBarIcon, ClockIcon, GasPumpIcon, GraphIcon, MapPinIcon, PackageIcon, PathIcon, ThermometerIcon, UsersIcon,
 } from "@phosphor-icons/react";
 import { Legend, num, PageHead, Panel, Seg, Tip, usd, useChart, useData } from "../lib";
-import { DataTable } from "../table";
+import { DataTable, uniq } from "../table";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const MONTH_FULL: Record<string, string> = { Jan: "Januari", Feb: "Februari", Mar: "Maret", Apr: "April", Mei: "Mei", Jun: "Juni", Jul: "Juli", Agu: "Agustus", Sep: "September", Okt: "Oktober", Nov: "November", Des: "Desember" };
 const DAY_FULL: Record<string, string> = { Sen: "Senin", Sel: "Selasa", Rab: "Rabu", Kam: "Kamis", Jum: "Jumat", Sab: "Sabtu", Min: "Minggu" };
 
 export default function Visualisasi() {
@@ -37,6 +38,9 @@ export default function Visualisasi() {
   const best = heat.reduce((x: any, y: any) => (y.telat_pct < x.telat_pct ? y : x));
   const worstDay = DAYS.reduce((x, y) => (dayAvg[y] > dayAvg[x] ? y : x));
   const worstMon = MONTHS.reduce((x, y) => (monAvg[y] > monAvg[x] ? y : x));
+  const bestDay = DAYS.reduce((x, y) => (dayAvg[y] < dayAvg[x] ? y : x));
+  const bestMon = MONTHS.reduce((x, y) => (monAvg[y] < monAvg[x] ? y : x));
+  const [heatView, setHeatView] = useState<"ringkas" | "detail">("ringkas");
   const tint = (val: number) => {
     const t = hi === lo ? 0.5 : (val - lo) / (hi - lo);
     return { t, bg: `color-mix(in oklab, var(--accent) ${Math.round(8 + t * 92)}%, var(--surface-2))` };
@@ -69,54 +73,60 @@ export default function Visualisasi() {
       </Panel>
 
       <div className="grid g-2-1">
-        <Panel title="Kapan pengiriman paling sering telat?" sub="Peta panas: % pengiriman telat menurut hari berangkat × bulan" icon={<ThermometerIcon size={18} />}>
-          <ol className="howto">
-            <li>Cari <b>hari berangkat</b> di kiri.</li>
-            <li>Geser ke <b>kolom bulan</b>.</li>
-            <li>Angkanya = <b>% pengiriman yang telat</b>. Makin pekat, makin sering telat.</li>
-          </ol>
-          <div style={{ overflowX: "auto" }}>
-            <div className="heat" role="table" aria-label="Persentase keterlambatan per hari dan bulan" style={{ minWidth: 600 }} onMouseLeave={() => setHov(null)}>
-              <div className="h corner">Hari / Bulan</div>
-              {MONTHS.map((m) => <div key={m} className={`h ${hov?.m === m ? "on" : ""}`}>{m}</div>)}
-              <div className="h avg">Rata²</div>
-              {DAYS.map((d) => (
-                <div key={d} style={{ display: "contents" }}>
-                  <div className={`h ${hov?.d === d ? "on" : ""}`}>{DAY_FULL[d]}</div>
-                  {MONTHS.map((m) => {
-                    const val = cell(d, m)?.telat_pct ?? 0;
-                    const { t, bg } = tint(val);
-                    return (
-                      <div key={m} className={`c ${hov?.d === d && hov?.m === m ? "sel" : ""}`} onMouseEnter={() => setHov({ d, m, v: val })} onFocus={() => setHov({ d, m, v: val })} tabIndex={0} aria-label={`${DAY_FULL[d]}, ${m}: ${num(val, 1)}% telat`} style={{ background: bg, color: t > 0.55 ? "#fff" : "var(--text)" }}>
-                        {num(val, 0)}
-                      </div>
-                    );
-                  })}
-                  <div className="c avg">{num(dayAvg[d], 0)}</div>
+        <Panel
+          title="Kapan pengiriman paling sering telat?"
+          sub="% pengiriman yang tiba melewati jadwal"
+          icon={<ThermometerIcon size={18} />}
+          right={<Seg label="Tampilan" value={heatView} onChange={setHeatView} options={[{ value: "ringkas", label: "Ringkas" }, { value: "detail", label: "Hari × bulan" }]} />}
+        >
+          <p className="insight">
+            Paling sering telat pada hari <b>{DAY_FULL[worstDay]}</b> ({num(dayAvg[worstDay], 0)}%) dan bulan <b>{MONTH_FULL[worstMon]}</b> ({num(monAvg[worstMon], 0)}%). Rata-rata armada {num(allAvg, 0)}%.
+          </p>
+          {heatView === "ringkas" ? (
+            <div className="when">
+              <WhenChart title="Per hari berangkat" rows={DAYS.map((d) => ({ k: d, label: DAY_FULL[d], v: dayAvg[d] }))} avg={allAvg} />
+              <WhenChart title="Per bulan" rows={MONTHS.map((m) => ({ k: m, label: MONTH_FULL[m], v: monAvg[m] }))} avg={allAvg} />
+            </div>
+          ) : (
+            <>
+              <div style={{ overflowX: "auto" }}>
+                <div className="heat" role="table" aria-label="Persentase keterlambatan per hari dan bulan" style={{ minWidth: 600 }} onMouseLeave={() => setHov(null)}>
+                  <div className="h corner" />
+                  {MONTHS.map((m) => <div key={m} className={`h ${hov?.m === m ? "on" : ""}`}>{m}</div>)}
+                  {DAYS.map((d) => (
+                    <div key={d} style={{ display: "contents" }}>
+                      <div className={`h ${hov?.d === d ? "on" : ""}`}>{d}</div>
+                      {MONTHS.map((m) => {
+                        const val = cell(d, m)?.telat_pct ?? 0;
+                        const { t, bg } = tint(val);
+                        return (
+                          <div key={m} className={`c ${hov?.d === d && hov?.m === m ? "sel" : ""}`} onMouseEnter={() => setHov({ d, m, v: val })} onFocus={() => setHov({ d, m, v: val })} tabIndex={0} aria-label={`${DAY_FULL[d]}, ${MONTH_FULL[m]}: ${num(val, 1)}% telat`} style={{ background: bg, color: t > 0.55 ? "#fff" : "var(--text)" }}>
+                            {num(val, 0)}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
-              ))}
-              <div className="h avg">Rata²</div>
-              {MONTHS.map((m) => <div key={m} className="c avg">{num(monAvg[m], 0)}</div>)}
-              <div className="c avg"><b>{num(allAvg, 0)}</b></div>
-            </div>
-          </div>
-          <div className="heat-foot">
-            <div className="heat-scale">
-              <span>Jarang telat · {num(lo, 0)}%</span>
-              <i style={{ background: `linear-gradient(90deg, ${tint(lo).bg}, ${tint(hi).bg})` }} />
-              <span>{num(hi, 0)}% · Sering telat</span>
-            </div>
-            <div className="heat-read" aria-live="polite">
-              {hov ? <>{DAY_FULL[hov.d]}, {hov.m}: <b>{num(hov.v, 1)}%</b> telat ({hov.v >= allAvg ? "+" : ""}{num(hov.v - allAvg, 1)} poin dari rata-rata)</> : "Arahkan kursor ke kotak untuk membaca angkanya."}
-            </div>
-          </div>
+              </div>
+              <div className="heat-foot">
+                <div className="heat-scale">
+                  <span>{num(lo, 0)}%</span>
+                  <i style={{ background: `linear-gradient(90deg, ${tint(lo).bg}, ${tint(hi).bg})` }} />
+                  <span>{num(hi, 0)}%</span>
+                </div>
+                <div className="heat-read" aria-live="polite">
+                  {hov ? <>{DAY_FULL[hov.d]}, {MONTH_FULL[hov.m]}: <b>{num(hov.v, 1)}%</b> telat</> : "Baris = hari berangkat, kolom = bulan. Makin pekat, makin sering telat."}
+                </div>
+              </div>
+            </>
+          )}
           <div className="heat-facts">
-            <div><span>Paling rawan</span><b>{DAY_FULL[worst.hari]}, {worst.bulan}</b><em>{num(worst.telat_pct, 1)}% telat</em></div>
-            <div><span>Paling aman</span><b>{DAY_FULL[best.hari]}, {best.bulan}</b><em>{num(best.telat_pct, 1)}% telat</em></div>
-            <div><span>Hari terburuk</span><b>{DAY_FULL[worstDay]}</b><em>rata-rata {num(dayAvg[worstDay], 1)}%</em></div>
-            <div><span>Bulan terburuk</span><b>{worstMon}</b><em>rata-rata {num(monAvg[worstMon], 1)}%</em></div>
+            <div><span>Kombinasi terburuk</span><b>{DAY_FULL[worst.hari]}, {worst.bulan}</b><em>{num(worst.telat_pct, 1)}% telat</em></div>
+            <div><span>Kombinasi terbaik</span><b>{DAY_FULL[best.hari]}, {best.bulan}</b><em>{num(best.telat_pct, 1)}% telat</em></div>
+            <div><span>Hari terbaik</span><b>{DAY_FULL[bestDay]}</b><em>rata-rata {num(dayAvg[bestDay], 1)}%</em></div>
+            <div><span>Bulan terbaik</span><b>{MONTH_FULL[bestMon]}</b><em>rata-rata {num(monAvg[bestMon], 1)}%</em></div>
           </div>
-          <p className="note">Pola hari dan bulan ini ikut dipakai sebagai fitur model prediksi keterlambatan.</p>
         </Panel>
         <Panel title="Porsi jenis muatan" sub="Berdasarkan jumlah muatan" icon={<PackageIcon size={18} />}>
           <div style={{ display: "grid", gap: 14 }}>
@@ -222,21 +232,59 @@ export default function Visualisasi() {
         </Panel>
       </div>
 
-      <Panel title="Pengiriman per negara bagian tujuan" sub="Tampilan tabel" icon={<MapPinIcon size={18} />}>
+      <Panel title="Pengiriman per negara bagian tujuan" sub="Garis tegak pada bilah = rata-rata ketepatan armada" icon={<MapPinIcon size={18} />}>
         <DataTable
           rows={v.per_negara_bagian}
           rowKey={(r: any) => r.state}
-          search={(r: any) => r.state}
-          searchLabel="Cari negara bagian"
-          filters={[{ label: "Ketepatan", options: [{ value: "atas", label: "≥ rata-rata armada" }, { value: "bawah", label: "< rata-rata armada" }], test: (r: any, val) => (val === "atas" ? r.tepat_waktu_pct >= otdAll : r.tepat_waktu_pct < otdAll) }]}
-          maxHeight={320}
+          search={(r: any) => `${r.state} ${r.nama} ${r.kota_utama} ${r.wilayah}`}
+          searchLabel="Cari negara bagian atau kota"
+          maxHeight="none"
+          filters={[
+            { label: "Wilayah", options: uniq(v.per_negara_bagian, (r: any) => r.wilayah), test: (r: any, val) => r.wilayah === val },
+            { label: "Ketepatan", options: [{ value: "atas", label: "≥ rata-rata armada" }, { value: "bawah", label: "< rata-rata armada" }], test: (r: any, val) => (val === "atas" ? r.tepat_waktu_pct >= otdAll : r.tepat_waktu_pct < otdAll) },
+            { label: "Volume", options: [{ value: "besar", label: "Besar (≥ 10%)" }, { value: "sedang", label: "Sedang (5–10%)" }, { value: "kecil", label: "Kecil (< 5%)" }], test: (r: any, val) => (val === "besar" ? r.porsi_pct >= 10 : val === "sedang" ? r.porsi_pct >= 5 && r.porsi_pct < 10 : r.porsi_pct < 5) },
+          ]}
           cols={[
-            { key: "state", label: "Negara bagian", sort: (r: any) => r.state },
-            { key: "pengiriman", label: "Pengiriman", num: true, sort: (r: any) => r.pengiriman, render: (r: any) => num(r.pengiriman) },
-            { key: "otd", label: "Tepat waktu", num: true, sort: (r: any) => r.tepat_waktu_pct, render: (r: any) => `${num(r.tepat_waktu_pct, 1)}%` },
+            { key: "state", label: "Negara bagian", sort: (r: any) => r.nama, render: (r: any) => <div className="cell2"><b>{r.nama}</b><span>{r.state} · {r.kota_utama}{r.kota > 1 ? ` +${r.kota - 1} kota` : ""}</span></div> },
+            { key: "wilayah", label: "Wilayah", sort: (r: any) => r.wilayah },
+            { key: "pengiriman", label: "Pengiriman", num: true, sort: (r: any) => r.pengiriman, render: (r: any) => <div className="cell2 r"><b>{num(r.pengiriman)}</b><span>{num(r.porsi_pct, 1)}% dari total</span></div> },
+            { key: "otd", label: "Tepat waktu", sort: (r: any) => r.tepat_waktu_pct, width: 190, render: (r: any) => (
+              <div className="bar-cell">
+                <div className="meter"><i style={{ width: `${r.tepat_waktu_pct}%`, background: r.tepat_waktu_pct >= otdAll ? "var(--good)" : "var(--bad)" }} /><b style={{ left: `${otdAll}%` }} /></div>
+                <span>{num(r.tepat_waktu_pct, 1)}%</span>
+              </div>
+            ) },
+            { key: "telat", label: "Median telat", num: true, sort: (r: any) => r.telat_median_menit ?? 0, render: (r: any) => (r.telat_median_menit != null ? `${num(r.telat_median_menit / 60, 1)} jam` : "-") },
+            { key: "jarak", label: "Jarak rata-rata", num: true, sort: (r: any) => r.jarak_km, render: (r: any) => `${num(r.jarak_km)} km` },
+            { key: "rev", label: "Pendapatan", num: true, sort: (r: any) => r.pendapatan, render: (r: any) => usd(r.pendapatan) },
           ]}
         />
       </Panel>
     </>
+  );
+}
+
+function WhenChart({ title, rows, avg }: { title: string; rows: { k: string; label: string; v: number }[]; avg: number }) {
+  const c = useChart();
+  const max = Math.max(...rows.map((r) => r.v));
+  return (
+    <div className="when-c">
+      <div className="mini-h" style={{ marginTop: 0 }}>{title}</div>
+      <div className="chart" style={{ minHeight: 220 }}>
+        <ResponsiveContainer>
+          <BarChart data={rows} margin={{ top: 22, right: 4, left: -22, bottom: 0 }} barCategoryGap="18%">
+            <CartesianGrid {...c.GRID} />
+            <XAxis dataKey="k" tick={c.AX} tickLine={false} axisLine={c.axisLine} interval={0} />
+            <YAxis tick={c.AX} tickLine={false} axisLine={false} domain={[0, Math.ceil((max + 8) / 10) * 10]} unit="%" />
+            <ReferenceLine y={avg} stroke={c.ref} strokeDasharray="4 4" />
+            <Tooltip cursor={{ fill: c.cursor }} content={<Tip fmt={(x: number) => `${num(x, 1)}%`} lbl={(p: any) => p?.label} />} />
+            <Bar dataKey="v" name="Telat" radius={0}>
+              {rows.map((r) => <Cell key={r.k} fill={r.v === max ? c.bad : r.v > avg ? c.accent : c.muted} />)}
+              <LabelList dataKey="v" position="top" formatter={(x: any) => `${num(x, 0)}`} style={{ fontSize: 10, fill: c.text2, fontFamily: "JetBrains Mono, monospace" }} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
   );
 }

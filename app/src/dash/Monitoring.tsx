@@ -4,6 +4,7 @@ import {
 } from "@phosphor-icons/react";
 import { Badge, num, PageHead, Panel, Stat, useData } from "../lib";
 import { DataTable, uniq } from "../table";
+import { TABEL } from "./catalog";
 
 export default function Monitoring() {
   const { data } = useData();
@@ -62,6 +63,7 @@ export default function Monitoring() {
           filters={[
             { label: "Status", options: [{ value: "Tepat waktu", label: "Tepat waktu" }, { value: "Terlambat", label: "Terlambat" }], test: (r: any, v) => r.status === v },
             { label: "Jenis", options: uniq(m.pengiriman_terbaru, (r: any) => r.jenis), test: (r: any, v) => r.jenis === v },
+            { label: "Selisih", options: [{ value: "awal", label: "Lebih cepat / tepat" }, { value: "2", label: "Telat ≤ 2 jam" }, { value: "6", label: "Telat 2–6 jam" }, { value: "lama", label: "Telat > 6 jam" }], test: (r: any, v) => (v === "awal" ? r.selisih_menit <= 0 : v === "2" ? r.selisih_menit > 0 && r.selisih_menit <= 120 : v === "6" ? r.selisih_menit > 120 && r.selisih_menit <= 360 : r.selisih_menit > 360) },
           ]}
           cols={[
             { key: "trip", label: "Trip", sort: (r: any) => r.trip, render: (r: any) => <span className="code">{r.trip}</span> },
@@ -90,6 +92,7 @@ export default function Monitoring() {
             filters={[
               { label: "Status unit", options: uniq(m.posisi_armada, (p: any) => p.status_unit), test: (p: any, v) => p.status_unit === v },
               { label: "Negara bagian", options: uniq(m.posisi_armada, (p: any) => p.state), test: (p: any, v) => p.state === v },
+              { label: "Aktivitas", options: [{ value: "Pickup", label: "Muat" }, { value: "Delivery", label: "Bongkar" }], test: (p: any, v) => p.aktivitas === v },
             ]}
             cols={[
               { key: "truk", label: "Truk", sort: (p: any) => p.truk, render: (p: any) => <b>{p.truk}</b> },
@@ -108,7 +111,10 @@ export default function Monitoring() {
             rowKey={(t: any) => t.tabel}
             search={(t: any) => t.tabel}
             searchLabel="Cari tabel"
-            filters={[{ label: "Kondisi", options: [{ value: "bersih", label: "Bersih" }, { value: "masalah", label: "Ada masalah" }], test: (t: any, v) => (v === "bersih") === (!t.duplikat_kunci && !t.sel_kosong_pct) }]}
+            filters={[
+              { label: "Jenis", options: [{ value: "Master", label: "Master" }, { value: "Transaksi", label: "Transaksi" }, { value: "Kejadian", label: "Kejadian" }], test: (t: any, v) => TABEL[t.tabel]?.[0] === v },
+              { label: "Kondisi", options: [{ value: "bersih", label: "Bersih" }, { value: "masalah", label: "Ada masalah" }], test: (t: any, v) => (v === "bersih") === (!t.duplikat_kunci && !t.sel_kosong_pct) },
+            ]}
             cols={[
               { key: "tabel", label: "Tabel", sort: (t: any) => t.tabel, render: (t: any) => <span className="code">{t.tabel}</span> },
               { key: "baris", label: "Baris", num: true, sort: (t: any) => t.baris, render: (t: any) => num(t.baris) },

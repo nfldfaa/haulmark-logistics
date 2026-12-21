@@ -301,11 +301,11 @@ export function Seg<T extends string | number>({ value, onChange, options, label
   );
 }
 
-export function Tip({ active, payload, label, fmt }: any) {
+export function Tip({ active, payload, label, fmt, lbl }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="tt">
-      <div className="t">{label ?? payload[0]?.payload?.label}</div>
+      <div className="t">{lbl ? lbl(payload[0]?.payload) : label ?? payload[0]?.payload?.label}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <i style={{ width: 8, height: 8, borderRadius: 2, background: p.color || p.fill, display: "inline-block" }} />

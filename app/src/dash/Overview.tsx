@@ -24,6 +24,14 @@ export default function Overview() {
   const model = data.analisis.prediksi_telat;
   const fc = data.analisis.peramalan.prediksi[0];
   const ok = data.kpi.filter((k: any) => k.status === "aman").length;
+  const seg = data.analisis.segmentasi_rute;
+  const rawan = seg.klaster.find((k: any) => /rawan/i.test(k.nama));
+  const signals = [
+    { t: "Prediksi keterlambatan", s: `Akurasi ${num(model.metrik.akurasi, 1)}%, lebih baik dari tebakan dasar ${num(model.metrik.akurasi_baseline, 1)}%`, k: num(model.metrik.auc, 2), u: "AUC" },
+    { t: `Ramalan muatan ${fc.label}`, s: `Rentang ${num(fc.bawah)}–${num(fc.atas)}, rata-rata meleset ${num(data.analisis.peramalan.mape_uji_pct, 1)}%`, k: num(fc.prediksi), u: "muatan" },
+    { t: "Truk boros BBM", s: "Efisiensinya jauh di bawah median armada", k: String(data.analisis.anomali_bbm.jumlah_anomali), u: "truk" },
+    { t: "Rute rawan terlambat", s: rawan ? `Ketepatan rata-rata ${num(rawan.tepat_waktu_pct, 0)}% dari ${seg.klaster.length} kelompok rute` : `${seg.klaster.length} kelompok rute`, k: String(rawan?.jumlah_rute ?? seg.rute.filter((r: any) => r.klaster === rawan?.nama).length), u: "rute" },
+  ];
 
   return (
     <>
@@ -69,14 +77,14 @@ export default function Overview() {
           </div>
         </Panel>
         <Panel title="Butuh perhatian" sub="Rekomendasi prioritas tertinggi" icon={<LightbulbIcon size={18} />}>
-          <div className="list">
+          <div className="list fill">
             {recs.map((r: any) => {
               const I = CAT_ICON[r.kategori] ?? LightbulbIcon;
               return (
                 <Link key={r.id} to="/dashboard/rekomendasi" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
                   <span className="ic"><I size={16} weight="bold" /></span>
                   <span>
-                    <div className="t">{r.judul}</div>
+                    <div className="t" title={r.judul}>{r.judul}</div>
                     <div className="s">{r.dampak}</div>
                   </span>
                   <Badge status={r.prioritas === "Tinggi" ? "kritis" : "waspada"} icon={false}>{r.prioritas}</Badge>
@@ -112,31 +120,16 @@ export default function Overview() {
           </div>
         </Panel>
         <Panel title="Sinyal kecerdasan" sub="Ringkasan hasil model" icon={<BrainIcon size={18} />}>
-          <div className="list">
-            <Link to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
-              <span className="ic"><BrainIcon size={16} weight="bold" /></span>
-              <span>
-                <div className="t">Prediksi telat · AUC {num(model.metrik.auc, 2)}</div>
-                <div className="s">Akurasi {num(model.metrik.akurasi, 1)}% vs tebakan dasar {num(model.metrik.akurasi_baseline, 1)}%</div>
-              </span>
-              <span />
-            </Link>
-            <Link to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
-              <span className="ic"><TrendUpIcon size={16} weight="bold" /></span>
-              <span>
-                <div className="t">Ramalan {fc.label}: {num(fc.prediksi)} muatan</div>
-                <div className="s">Rentang {num(fc.bawah)}–{num(fc.atas)} · meleset rata-rata {num(data.analisis.peramalan.mape_uji_pct, 1)}%</div>
-              </span>
-              <span />
-            </Link>
-            <Link to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
-              <span className="ic"><GasPumpIcon size={16} weight="bold" /></span>
-              <span>
-                <div className="t">{data.analisis.anomali_bbm.jumlah_anomali} truk boros BBM</div>
-                <div className="s">Efisiensinya jauh di bawah median armada</div>
-              </span>
-              <span />
-            </Link>
+          <div className="list fill">
+            {signals.map((x) => (
+              <Link key={x.t} to="/dashboard/analisis" className="list-item" style={{ textDecoration: "none", color: "inherit" }}>
+                <span>
+                  <div className="t">{x.t}</div>
+                  <div className="s">{x.s}</div>
+                </span>
+                <span className="k">{x.k}<small>{x.u}</small></span>
+              </Link>
+            ))}
           </div>
         </Panel>
       </div>
@@ -148,7 +141,10 @@ export default function Overview() {
             rowKey={(k: any) => k.id}
             search={(k: any) => k.nama}
             searchLabel="Cari indikator"
-            filters={[{ label: "Status", options: STATUS_OPTS, test: (k: any, v) => k.status === v }]}
+            filters={[
+              { label: "Status", options: STATUS_OPTS, test: (k: any, v) => k.status === v },
+              { label: "Arah baik", options: [{ value: "naik", label: "Makin tinggi" }, { value: "turun", label: "Makin rendah" }], test: (k: any, v) => k.arah_baik === v },
+            ]}
             maxHeight="none"
             cols={[
               { key: "nama", label: "Indikator", sort: (k: any) => k.nama },

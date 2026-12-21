@@ -7,7 +7,7 @@ import {
   BrainIcon, ChartLineUpIcon, CrosshairIcon, GasPumpIcon, GraphIcon, InfoIcon, ListNumbersIcon, ScalesIcon, TargetIcon, TrendUpIcon, TreeStructureIcon,
 } from "@phosphor-icons/react";
 import { Badge, Legend, num, PageHead, Panel, Seg, Stat, Tip, usd, useChart, useData } from "../lib";
-import { DataTable } from "../table";
+import { DataTable, uniq } from "../table";
 
 type Tab = "telat" | "ramal" | "bbm" | "klaster";
 
@@ -147,7 +147,11 @@ function Telat({ a }: { a: any }) {
           rowKey={(r: any) => r.route_id}
           search={(r: any) => r.rute}
           searchLabel="Cari rute atau kota"
-          filters={[{ label: "Tingkat risiko", options: [{ value: "kritis", label: "Tinggi" }, { value: "waspada", label: "Sedang" }, { value: "aman", label: "Rendah" }], test: (r: any, v) => lvlOf(r) === v }]}
+          filters={[
+            { label: "Tingkat risiko", options: [{ value: "kritis", label: "Tinggi" }, { value: "waspada", label: "Sedang" }, { value: "aman", label: "Rendah" }], test: (r: any, v) => lvlOf(r) === v },
+            { label: "Jarak", options: JARAK_OPTS, test: (r: any, v) => jarakOf(r.jarak_km) === v },
+            { label: "Kota asal", options: uniq(routes, (r: any) => r.rute.split(" → ")[0]), test: (r: any, v) => r.rute.startsWith(v + " ") },
+          ]}
           cols={[
             { key: "rute", label: "Rute", nowrap: true, sort: (r: any) => r.rute },
             { key: "jarak", label: "Jarak", num: true, sort: (r: any) => r.jarak_km, render: (r: any) => `${num(r.jarak_km)} km` },
@@ -174,6 +178,8 @@ function Telat({ a }: { a: any }) {
   );
 }
 
+const JARAK_OPTS = [{ value: "pendek", label: "< 1.500 km" }, { value: "menengah", label: "1.500–3.000 km" }, { value: "jauh", label: "> 3.000 km" }];
+const jarakOf = (km: number) => (km < 1500 ? "pendek" : km <= 3000 ? "menengah" : "jauh");
 const lvlOf = (r: any) => (r.prediksi_pct >= 60 ? "kritis" : r.prediksi_pct >= 40 ? "waspada" : "aman");
 
 function Ramal({ a }: { a: any }) {
@@ -309,7 +315,10 @@ function Bbm({ a }: { a: any }) {
             rowKey={(t: any) => t.truck_id}
             search={(t: any) => t.truk}
             searchLabel="Cari truk"
-            filters={[{ label: "Umur truk", options: [{ value: "muda", label: "≤ 5 tahun" }, { value: "tua", label: "> 5 tahun" }], test: (t: any, v) => (v === "tua") === (t.umur > 5) }]}
+            filters={[
+              { label: "Umur truk", options: [{ value: "muda", label: "≤ 5 tahun" }, { value: "tua", label: "> 5 tahun" }], test: (t: any, v) => (v === "tua") === (t.umur > 5) },
+              { label: "Biaya berlebih", options: [{ value: "besar", label: "≥ USD 5.000/th" }, { value: "kecil", label: "< USD 5.000/th" }], test: (t: any, v) => (v === "besar") === (t.biaya_berlebih_per_tahun >= 5000) },
+            ]}
             cols={[
               { key: "truk", label: "Truk", sort: (t: any) => t.truk, render: (t: any) => <b>{t.truk}</b> },
               { key: "kml", label: "km/L", num: true, sort: (t: any) => t.kml, render: (t: any) => num(t.kml, 2) },
@@ -383,7 +392,10 @@ function Klaster({ a }: { a: any }) {
             rowKey={(r: any) => r.rute}
             search={(r: any) => r.rute}
             searchLabel="Cari rute"
-            filters={[{ label: "Jarak", options: [{ value: "dekat", label: "< 1.500 km" }, { value: "jauh", label: "≥ 1.500 km" }], test: (r: any, v) => (v === "jauh") === (r.jarak_km >= 1500) }]}
+            filters={[
+              { label: "Jarak", options: JARAK_OPTS, test: (r: any, v) => jarakOf(r.jarak_km) === v },
+              { label: "Ketepatan", options: [{ value: "baik", label: "≥ 60%" }, { value: "sedang", label: "40–60%" }, { value: "buruk", label: "< 40%" }], test: (r: any, v) => (v === "baik" ? r.tepat_waktu_pct >= 60 : v === "sedang" ? r.tepat_waktu_pct >= 40 && r.tepat_waktu_pct < 60 : r.tepat_waktu_pct < 40) },
+            ]}
             cols={[
               { key: "rute", label: "Rute", sort: (r: any) => r.rute },
               { key: "jarak", label: "Jarak", num: true, sort: (r: any) => r.jarak_km, render: (r: any) => num(r.jarak_km) },

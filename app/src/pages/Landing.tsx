@@ -186,8 +186,8 @@ export default function Landing() {
               <span><span className="hl">prediksi telat</span>,</span>
               <span>putuskan cepat.</span>
             </h1>
-            <p className="quote-line desc" style={{ maxWidth: 460, margin: 0 }}>
-              Dashboard cerdas untuk armada truk. Pantau {compact(t?.muatan)} perjalanan sepanjang 2022–2024, kenali rute yang rawan telat sebelum berangkat, lalu jalankan rekomendasi yang dihitung langsung dari data.
+            <p className="quote-line desc" style={{ maxWidth: 540, margin: 0 }}>
+              Dashboard cerdas untuk operasional armada truk. Pantau {compact(t?.muatan)} perjalanan sepanjang 2022–2024, kenali rute yang rawan telat sebelum truk berangkat, lalu jalankan rekomendasi yang dihitung langsung dari data.
             </p>
             <div style={{ marginTop: "auto", paddingTop: 48 }}>
               <div className="mono" style={{ marginBottom: 12 }}>
@@ -330,7 +330,7 @@ export default function Landing() {
                 <small>AUC</small>
               </div>
               <p className="muted desc" style={{ margin: "10px 0 0" }}>
-                Kemampuan model membedakan kiriman tepat dan telat pada data uji. Skor 50 sama dengan menebak acak, 100 berarti sempurna.
+                Skor model membedakan kiriman tepat dan telat pada data uji. Nilai 50 berarti acak, 100 berarti sempurna.
               </p>
             </div>
           </div>

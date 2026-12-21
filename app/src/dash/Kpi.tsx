@@ -61,7 +61,7 @@ export default function Kpi() {
               </div>
               <span className="v">
                 {num(x.nilai, dd)}
-                <small>{x.satuan}</small>
+                <small title={x.satuan}>{String(x.satuan).replace("/bulan", "/bln")}</small>
               </span>
               <div className="meter" aria-hidden title="Garis hitam = target">
                 <i style={{ width: `${Math.min(100, Math.max(4, prog * 80))}%`, background: x.status === "aman" ? "var(--good)" : x.status === "waspada" ? "var(--warn)" : "var(--bad)" }} />

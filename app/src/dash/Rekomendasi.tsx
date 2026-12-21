@@ -10,6 +10,18 @@ const DONE_KEY = "lk_rec_done";
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
+/* Slider dengan tampilan sama di semua browser; bagian terisi mengikuti nilai */
+function Range({ min, max, step = 1, value, onChange, label }: { min: number; max: number; step?: number; value: number; onChange: (v: number) => void; label: string }) {
+  const pct = ((value - min) / (max - min)) * 100;
+  return (
+    <input
+      type="range" className="rng" min={min} max={max} step={step} value={value} aria-label={label}
+      style={{ ["--p" as any]: `${pct}%` }}
+      onChange={(e) => onChange(Number(e.target.value))}
+    />
+  );
+}
+
 export default function Rekomendasi() {
   const { data } = useData();
   const recs = data.rekomendasi;
@@ -83,7 +95,7 @@ function Simulator() {
     booking: sim.booking[0],
     month: 1,
     weekday: 4,
-    weight_kg: sim.default.weight_kg,
+    weight_kg: Math.round(sim.default.weight_kg / 500) * 500,
     truck_age: sim.default.truck_age,
     experience: sim.default.experience,
   });
@@ -129,15 +141,15 @@ function Simulator() {
           </label>
           <label className="f">
             <span>Berat muatan: <span className="val">{num(x.weight_kg)} kg</span></span>
-            <input type="range" min={1000} max={21000} step={500} value={x.weight_kg} onChange={(e) => set("weight_kg", Number(e.target.value))} />
+            <Range min={1000} max={21000} step={500} value={x.weight_kg} onChange={(v) => set("weight_kg", v)} label="Berat muatan" />
           </label>
           <label className="f">
             <span>Umur truk: <span className="val">{x.truck_age} tahun</span></span>
-            <input type="range" min={0} max={15} value={x.truck_age} onChange={(e) => set("truck_age", Number(e.target.value))} />
+            <Range min={0} max={15} value={x.truck_age} onChange={(v) => set("truck_age", v)} label="Umur truk" />
           </label>
           <label className="f full">
             <span>Pengalaman sopir: <span className="val">{x.experience} tahun</span></span>
-            <input type="range" min={0} max={30} value={x.experience} onChange={(e) => set("experience", Number(e.target.value))} />
+            <Range min={0} max={30} value={x.experience} onChange={(v) => set("experience", v)} label="Pengalaman sopir" />
           </label>
         </div>
         <div className="gauge" aria-live="polite">

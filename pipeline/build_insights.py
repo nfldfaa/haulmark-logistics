@@ -93,6 +93,20 @@ LOAD_TYPE_ID = {"Dry Van": "Dry Van (kering)", "Refrigerated": "Refrigerated (be
 
 
 
+BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+
+def bulan_id(k) -> str:
+    """'2024-12' menjadi 'Desember 2024'."""
+    k = str(k)
+    return f"{BULAN_ID[int(k[5:7]) - 1]} {k[:4]}"
+
+
+def fdec(v: float, n: int = 1) -> str:
+    """Desimal gaya Indonesia: koma untuk pecahan, titik untuk ribuan."""
+    return f"{v:,.{n}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
 def idr(v: float) -> str:
     """Angka bulat dengan pemisah ribuan gaya Indonesia (titik)."""
     return f"{v:,.0f}".replace(",", ".")
@@ -604,7 +618,7 @@ def main(raw, out):
         recs.append({
             "kategori": "Armada & BBM", "target": f"Truk {row.unit}",
             "judul": f"Inspeksi mesin truk {row.unit}",
-            "alasan": f"Efisiensi {row.kml:.2f} km/L, jauh di bawah median armada {med:.2f} km/L (z = {row.z:.1f}). "
+            "alasan": f"Efisiensi {fdec(row.kml, 2)} km/L, jauh di bawah median armada {fdec(med, 2)} km/L (skor z {fdec(row.z, 1)}). "
                       f"Downtime perawatan {0 if pd.isna(row.downtime) else row.downtime:.0f} jam.",
             "tindakan": "Jadwalkan pemeriksaan injektor, ban, dan aerodinamika; pertimbangkan penggantian unit jika umur sudah tinggi.",
             "dampak": f"Potensi hemat ±USD {idr(row.biaya_berlebih_per_tahun)} per tahun",
@@ -617,7 +631,7 @@ def main(raw, out):
         recs.append({
             "kategori": "Harga & margin", "target": row.label,
             "judul": f"Tinjau ulang tarif rute {row.label}",
-            "alasan": f"Pendapatan USD {row.pendapatan_per_km:.2f}/km, di bawah median USD {medr:.2f}/km; biaya BBM USD {row.bbm_per_km:.3f}/km.",
+            "alasan": f"Pendapatan USD {fdec(row.pendapatan_per_km, 2)}/km, di bawah median USD {fdec(medr, 2)}/km; biaya BBM USD {fdec(row.bbm_per_km, 3)}/km.",
             "tindakan": "Negosiasikan tarif dasar atau fuel surcharge, atau gabungkan muatan balik agar truk tidak kosong.",
             "dampak": f"Potensi tambahan ±USD {idr(gain)} per tahun",
             "skor": float(gain / 300)})
@@ -628,7 +642,7 @@ def main(raw, out):
         "kategori": "Kapasitas", "target": peak["label"],
         "judul": f"Siapkan ±{need} truk aktif untuk puncak {peak['label']}",
         "alasan": f"Peramalan volume {peak['prediksi']:.0f} muatan (rentang {peak['bawah']:.0f}–{peak['atas']:.0f}); "
-                  f"produktivitas saat ini {loads_per_truck:.1f} muatan per truk per bulan, dengan {int(act_trucks.loc[last_m])} truk aktif di {last_m}.",
+                  f"produktivitas saat ini {fdec(loads_per_truck, 1)} muatan per truk per bulan, dengan {int(act_trucks.loc[last_m])} truk aktif pada {bulan_id(last_m)}.",
         "tindakan": "Atur jadwal perawatan di luar bulan puncak dan siapkan mitra truk cadangan.",
         "dampak": "Mengurangi risiko muatan ditolak saat permintaan naik",
         "skor": 12.0})

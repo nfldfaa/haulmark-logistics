@@ -154,7 +154,8 @@ img { display: block; max-width: 100%; }
 .nav-links a:hover { color: var(--accent); }
 .nav-right { display: flex; align-items: center; gap: 12px; }
 
-.hero { display: grid; grid-template-columns: 864fr 576fr; min-height: 822px; }
+.hero { display: grid; grid-template-columns: 864fr 576fr; min-height: clamp(600px, calc(100vh - 68px), 900px); min-height: clamp(600px, calc(100svh - 68px), 900px); }
+.hero-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
 .hero-media { position: relative; background: #222 center/cover no-repeat; min-height: 560px; }
 .hero-card { position: absolute; top: 34px; left: 26px; width: 356px; max-width: calc(100% - 52px); background: var(--surface); padding: 18px 18px 16px; }
 .hero-card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -164,7 +165,7 @@ img { display: block; max-width: 100%; }
 .hero-caption { position: absolute; left: 0; right: 0; bottom: 0; min-height: 59px; background: var(--band); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 22px; }
 .hero-caption .t { flex: 1; min-width: 0; font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: clamp(13px, 1.5vw, 19px); line-height: 1.2; text-transform: uppercase; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hero-copy { padding: 48px 32px 32px; display: flex; flex-direction: column; container-type: inline-size; }
-.hero-copy h1 { font-size: clamp(40px, 4.6vw, 68px); margin: 34px 0 36px; }
+.hero-copy h1 { font-size: clamp(40px, 4.6vw, 68px); margin: 0 0 32px; }
 .hero-copy h1.hero-title { font-size: clamp(28px, 7.9cqi, 76px); line-height: 1.04; }
 .hero-title > span { display: block; white-space: nowrap; }
 .desc { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
@@ -505,7 +506,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g3, .g-2-1, .g-1-2, .sim { grid-template-columns: minmax(0, 1fr); }
   .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .hero-main { padding: 34px 0 0; }
   .acc-body { grid-template-columns: 1fr; }
   .acc-row { grid-template-columns: 320px 30px minmax(0, 1fr); }
   .acc-row .mono { display: none; }

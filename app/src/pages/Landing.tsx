@@ -181,6 +181,7 @@ export default function Landing() {
           </div>
           <div className="hero-copy">
             <div className="mono rule">Intelligent Logistics Dashboard</div>
+            <div className="hero-main">
             <h1 className="display hero-title">
               <span>Pantau armada,</span>
               <span><span className="hl">prediksi telat</span>,</span>
@@ -189,7 +190,8 @@ export default function Landing() {
             <p className="quote-line desc" style={{ maxWidth: 540, margin: 0 }}>
               Dashboard cerdas untuk operasional armada truk. Pantau {compact(t?.muatan)} perjalanan sepanjang 2022–2024, kenali rute yang rawan telat sebelum truk berangkat, lalu jalankan rekomendasi yang dihitung langsung dari data.
             </p>
-            <div style={{ marginTop: "auto", paddingTop: 48 }}>
+            </div>
+            <div style={{ paddingTop: 24 }}>
               <div className="mono" style={{ marginBottom: 12 }}>
                 Langkah pertama — masuk dengan akun demo
               </div>

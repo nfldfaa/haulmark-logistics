@@ -974,8 +974,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 .rv.is-in { opacity: 1; transform: none; }
 .hero-title > .rv { transform: translate3d(0, .5em, 0); }
 .hero-title > .rv.is-in { transform: none; }
-.hero-caption.rv { transform: translate3d(0, 100%, 0); }
-.hero-caption.rv.is-in { transform: none; }
+.hero-caption.rv { transform: none; }
 
 /* bagan alur: batang tumbuh dari kiri berurutan */
 .gantt.rv { opacity: 1; transform: none; }

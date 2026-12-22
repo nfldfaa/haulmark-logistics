@@ -24,7 +24,7 @@ export function useReveal(deps: unknown[] = []) {
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.1, rootMargin: "0px 0px -4% 0px" },
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();

@@ -993,7 +993,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 
 /* desktop: setiap bagian setinggi satu layar, isi di tengah, gulir menempel lembut */
 @media (min-width: 1181px) and (min-height: 620px) {
-  html:has(.landing) { scroll-snap-type: y proximity; }
+  html:has(.landing) { scroll-snap-type: y mandatory; }
   .screen { min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); scroll-snap-align: start; }
   .hero.screen { max-height: none; }
   .section.screen, .dark-sec.screen, .footer.screen { display: flex; flex-direction: column; justify-content: center; padding-top: clamp(28px, 6vh, 64px); padding-bottom: clamp(28px, 6vh, 64px); margin-top: 0; }
@@ -1003,17 +1003,27 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
   /* dataset: teks di kiri, akordeon di kanan */
   .ds-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
   .ds-grid .sec-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .ds-grid .sec-panel h2 { font-size: clamp(28px, 3vw, 46px); }
+  .ds-grid .sec-panel { padding: clamp(22px, 4vh, 40px) 30px clamp(24px, 4.5vh, 48px); }
+  .ds-grid .sec-panel h2 { font-size: clamp(26px, min(3vw, 4.6vh), 46px); margin-top: clamp(12px, 2.4vh, 26px); }
+  .ds-grid .sec-panel .desc { margin-top: clamp(14px, 2.6vh, 28px) !important; }
   .ds-grid .acc { margin-top: 0; }
-  .ds-grid .acc-row { grid-template-columns: minmax(0, 1fr) 24px; padding: 20px 22px; }
+  .ds-grid .acc-row { grid-template-columns: minmax(0, 1fr) 24px; padding: clamp(13px, 2.3vh, 22px) 22px; }
   .ds-grid .acc-row .d, .ds-grid .acc-row .mono { display: none; }
-  .ds-grid .acc-body { grid-template-columns: minmax(0, 1fr); padding: 0 22px 22px; gap: 16px; }
-  .ds-grid .acc-body .img { height: clamp(110px, 22vh, 210px); }
+  .ds-grid .acc-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0 22px clamp(16px, 2.6vh, 24px); gap: 20px; align-items: center; }
+  .ds-grid .acc-body .img { height: clamp(130px, 25vh, 230px); }
+  .ds-grid .acc-body .big-num { font-size: clamp(36px, 6vh, 64px); margin: 8px 0 12px !important; }
+  .ds-grid .acc-body .big-num small { font-size: clamp(14px, 2vh, 22px); }
 
   /* hasil: ruang dekorasi menyesuaikan tinggi layar */
-  #hasil .sec-panel { padding: clamp(24px, 4vh, 40px) 34px clamp(24px, 4vh, 44px); }
-  #hasil .sec-meta { margin-top: clamp(18px, 4vh, 56px); }
-  #hasil .card .art { height: clamp(70px, 14vh, 200px); margin: 14px 0 20px; }
+  #hasil .sec-panel { padding: clamp(20px, 3.6vh, 40px) 34px clamp(20px, 3.6vh, 40px); }
+  #hasil .sec-panel h2 { font-size: clamp(30px, 5.2vh, 58px); margin-top: clamp(10px, 2vh, 22px); }
+  #hasil .sec-meta { margin-top: clamp(14px, 2.8vh, 40px); }
+  #hasil .card { padding: clamp(14px, 2.4vh, 22px) 20px clamp(14px, 2.4vh, 20px); }
+  #hasil .card .art { height: clamp(56px, 10vh, 140px); margin: clamp(8px, 1.6vh, 16px) 0 clamp(10px, 2vh, 22px); }
+  #hasil .card .art svg { height: 80%; width: auto; }
+  #hasil .card .big-num { font-size: clamp(40px, 7vh, 80px); }
+  #hasil .card h3.display { font-size: clamp(24px, 3.6vh, 34px) !important; margin-top: clamp(12px, 2.4vh, 26px) !important; }
+  #hasil .card .btn { margin-top: clamp(14px, 2.6vh, 28px) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

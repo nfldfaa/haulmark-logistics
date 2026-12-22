@@ -1014,6 +1014,17 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
   .ds-grid .acc-body .big-num { font-size: clamp(36px, 6vh, 64px); margin: 8px 0 12px !important; }
   .ds-grid .acc-body .big-num small { font-size: clamp(14px, 2vh, 22px); }
 
+  /* alur data: jarak antarbaris mengikuti tinggi layar */
+  .dark-sec.screen { padding-top: clamp(22px, 4.5vh, 64px); padding-bottom: clamp(22px, 4.5vh, 56px); }
+  .dark-sec.screen .head { padding-bottom: clamp(14px, 3vh, 36px); }
+  .dark-sec.screen .head h2 { font-size: clamp(26px, min(3.4vw, 5.6vh), 48px) !important; }
+  .dark-sec.screen .ticks { margin-top: clamp(12px, 2.4vh, 22px); }
+  .dark-sec.screen .gantt { row-gap: clamp(6px, 2.4vh, 26px); margin-top: clamp(10px, 2.4vh, 26px); }
+  .dark-sec.screen .gantt .track { height: 42px; }
+  .dark-sec.screen > .rv:last-child { margin-top: clamp(12px, 2.6vh, 26px) !important; padding-top: clamp(10px, 2vh, 20px) !important; }
+
+  .footer.screen .huge { margin: clamp(20px, 5vh, 110px) 0 clamp(12px, 3vh, 40px); }
+
   /* hasil: ruang dekorasi menyesuaikan tinggi layar */
   #hasil .sec-panel { padding: clamp(20px, 3.6vh, 40px) 34px clamp(20px, 3.6vh, 40px); }
   #hasil .sec-panel h2 { font-size: clamp(30px, 5.2vh, 58px); margin-top: clamp(10px, 2vh, 22px); }

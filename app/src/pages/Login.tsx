@@ -17,7 +17,7 @@ export default function Login() {
   }
 
   return (
-    <div className="login">
+    <div className="login page-in">
       <div className="login-media" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}img/truk.webp)` }}>
         <div style={{ position: "absolute", top: 24, left: 24, background: "var(--surface)", padding: "10px 14px" }}>
           <Brand />

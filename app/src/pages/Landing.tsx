@@ -1,8 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { compact, num, useData, monthName } from "../lib";
 import { predictRisk, riskLabel, riskLevel } from "../predict";
+import { useParallax, useReveal } from "../reveal";
+
+/** urutan tunda animasi muncul (dikali 90 ms di CSS) */
+const dl = (n: number) => ({ ["--d" as any]: n }) as CSSProperties;
 
 const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
 const ABBR = (c: string) => {
@@ -120,8 +124,10 @@ export default function Landing() {
   ];
 
   const p = PROSES[tab];
+  useReveal([data, tab]);
+  useParallax([data]);
   return (
-    <div>
+    <div className="landing page-in">
       <a href="#isi" className="skip">
         Lewati ke isi
       </a>
@@ -144,9 +150,10 @@ export default function Landing() {
       </header>
 
       <main id="isi">
-        <section className="hero">
-          <div className="hero-media" style={{ backgroundImage: `url(${IMG("hero")})` }}>
-            <div className="hero-card" aria-label="Contoh pengiriman terbaru">
+        <section className="hero screen">
+          <div className="hero-media" data-px>
+            <div className="px-img" style={{ backgroundImage: `url(${IMG("hero")})` }} aria-hidden />
+            <div className="hero-card rv" style={dl(3)} aria-label="Contoh pengiriman terbaru">
               <div className="row mono">
                 <span>{recent?.trip ?? "TRIP-0000000"}</span>
                 <span style={{ color: recent?.status === "Terlambat" ? "var(--bad)" : "var(--blue)", display: "flex", gap: 6, alignItems: "center" }}>
@@ -167,7 +174,7 @@ export default function Landing() {
                 <span>Truk {recent?.truk ?? "-"}</span>
               </div>
             </div>
-            <div className="hero-caption">
+            <div className="hero-caption rv" style={dl(5)}>
               <span className="mono" style={{ color: "#8a8a8a" }}>
                 01 / 04
               </span>
@@ -180,18 +187,18 @@ export default function Landing() {
             </div>
           </div>
           <div className="hero-copy">
-            <div className="mono rule">Intelligent Logistics Dashboard</div>
+            <div className="mono rule rv">Intelligent Logistics Dashboard</div>
             <div className="hero-main">
             <h1 className="display hero-title">
-              <span>Pantau armada,</span>
-              <span><span className="hl">prediksi telat</span>,</span>
-              <span>putuskan cepat.</span>
+              <span className="rv" style={dl(1)}>Pantau armada,</span>
+              <span className="rv" style={dl(2)}><span className="hl">prediksi telat</span>,</span>
+              <span className="rv" style={dl(3)}>putuskan cepat.</span>
             </h1>
-            <p className="quote-line desc" style={{ maxWidth: 540, margin: 0 }}>
+            <p className="quote-line desc rv" style={{ maxWidth: 540, margin: 0, ...dl(4) }}>
               Dashboard cerdas untuk operasional armada truk. Pantau {compact(t?.muatan)} perjalanan sepanjang 2022–2024, kenali rute yang rawan telat sebelum truk berangkat, lalu jalankan rekomendasi yang dihitung langsung dari data.
             </p>
             </div>
-            <div style={{ paddingTop: 24 }}>
+            <div className="rv" style={{ paddingTop: 24, ...dl(5) }}>
               <div className="mono" style={{ marginBottom: 12 }}>
                 Langkah pertama — masuk dengan akun demo
               </div>
@@ -202,13 +209,14 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="tiles" aria-label="Ringkasan dataset">
+        <section className="tiles screen" aria-label="Ringkasan dataset">
           {[
             ["kontainer", "2", `${data?.monitoring?.kualitas_data?.length ?? 11} tabel`, "Dataset relasional · CSV"],
             ["crane", "3", "3 tahun", "2022 · 2023 · 2024"],
             ["pelabuhan", "4", "4 model", "Prediksi · ramalan · anomali · klaster"],
-          ].map(([img, n, h, s]) => (
-            <div key={n} className="tile" style={{ backgroundImage: `url(${IMG(img)})` }}>
+          ].map(([img, n, h, s], i) => (
+            <div key={n} className="tile rv" style={dl(i * 2)} data-px>
+              <div className="px-img" style={{ backgroundImage: `url(${IMG(img)})` }} aria-hidden />
               <div className="tile-foot">
                 <span className="num">{n}</span>
                 <span className="t">
@@ -220,13 +228,14 @@ export default function Landing() {
           ))}
         </section>
 
-        <section className="section" id="dataset">
+        <section className="section screen" id="dataset">
+          <div className="ds-grid">
           <div className="sec-grid">
-            <div className="sec-label">
+            <div className="sec-label rv">
               <span className="n">01 /</span>
               <h4>Dataset</h4>
             </div>
-            <div className="sec-panel">
+            <div className="sec-panel rv" style={dl(1)}>
               <span className="bracket">[ Data apa yang kami olah? ]</span>
               <h2 className="display">
                 <span className="hl">Muatan</span>, <span className="hl">rute</span>, <span className="hl">armada</span>. Satu dataset, bukan tiga spreadsheet.
@@ -238,7 +247,7 @@ export default function Landing() {
               </p>
             </div>
           </div>
-          <div className="acc">
+          <div className="acc rv" style={dl(2)}>
             {datasetRows.map((row, i) => (
               <div key={row.h}>
                 <button className="acc-row" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
@@ -265,22 +274,23 @@ export default function Landing() {
               </div>
             ))}
           </div>
+          </div>
         </section>
 
-        <section className="section" id="hasil">
+        <section className="section screen" id="hasil">
           <div className="sec-grid">
-            <div className="sec-label">
+            <div className="sec-label rv">
               <span className="n">02 /</span>
               <h4>Hasil</h4>
             </div>
-            <div className="sec-panel">
+            <div className="sec-panel rv" style={dl(1)}>
               <span className="bracket">[ Seberapa andal operasinya? ]</span>
               <h2 className="display">
                 <span className="hl">Yang kami hitung,</span>
                 <br />
                 bukan yang kami klaim.
               </h2>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 20, marginTop: 70, flexWrap: "wrap" }}>
+              <div className="sec-meta">
                 <span className="bracket quote-line">
                   Diukur dari {num(t?.muatan)} perjalanan
                   <br />
@@ -291,7 +301,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="cards3">
-            <div className="card">
+            <div className="card rv" style={dl(2)}>
               <span className="mono">Tepat waktu</span>
               <div className="art">
                 <svg width="110" height="100" viewBox="0 0 110 100" fill="none" stroke="currentColor" strokeDasharray="3 3" aria-hidden>
@@ -307,7 +317,7 @@ export default function Landing() {
                 Porsi pengiriman yang tiba sesuai jadwal. Angka inilah yang ingin kami naikkan lewat dashboard.
               </p>
             </div>
-            <div className="card">
+            <div className="card rv" style={dl(3)}>
               <span className="mono">Selanjutnya giliran Anda</span>
               <h3 className="display" style={{ fontSize: 34, margin: "26px 0 auto" }}>
                 Setiap keputusan dimulai dari data.
@@ -319,7 +329,7 @@ export default function Landing() {
                 6 komponen · 1 dashboard
               </span>
             </div>
-            <div className="card">
+            <div className="card rv" style={dl(4)}>
               <span className="mono">Kemampuan prediksi</span>
               <div className="art">
                 <svg width="130" height="130" viewBox="0 0 130 130" fill="none" stroke="currentColor" strokeDasharray="3 3" aria-hidden>
@@ -340,8 +350,8 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="dark-sec" id="proses">
-          <div className="head">
+        <section className="dark-sec screen" id="proses">
+          <div className="head rv">
             <h2 className="display" style={{ fontSize: "clamp(30px,3.4vw,48px)" }}>
               Bagaimana data diolah?
             </h2>
@@ -353,7 +363,7 @@ export default function Landing() {
               ))}
             </div>
           </div>
-          <div className="ticks">
+          <div className="ticks rv" style={dl(1)}>
             <div />
             <div className="row">
               {["Tahap 0", "Tahap 1", "Tahap 2", "Tahap 3", "Tahap 4", "Tahap 5"].map((x) => (
@@ -361,10 +371,10 @@ export default function Landing() {
               ))}
             </div>
           </div>
-          <div className="gantt">
+          <div className="gantt rv" key={tab}>
             {p.langkah.map(([h, sub, lab, a, b, hi], i) => (
               <div key={h} style={{ display: "contents" }}>
-                <div className="lab">
+                <div className="lab" style={dl(i + 1)}>
                   <b>
                     <u>{String(i + 1).padStart(2, "0")}</u>
                     {h}
@@ -372,15 +382,15 @@ export default function Landing() {
                   <div>{sub}</div>
                 </div>
                 <div className="track">
-                  <div className={`seg ${hi ? "blue" : ""}`} style={{ left: `${(a / 6) * 100}%`, width: `${((b - a) / 6) * 100}%` }} />
-                  <div className={`seg-l ${hi ? "blue" : ""}`} style={{ left: `${(a / 6) * 100}%` }}>
+                  <div className={`seg ${hi ? "blue" : ""}`} style={{ left: `${(a / 6) * 100}%`, width: `${((b - a) / 6) * 100}%`, ...dl(i + 1) }} />
+                  <div className={`seg-l ${hi ? "blue" : ""}`} style={{ left: `${(a / 6) * 100}%`, ...dl(i + 1) }}>
                     {lab}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #3a3a3a", marginTop: 26, paddingTop: 20, gap: 16, flexWrap: "wrap" }}>
+          <div className="rv" style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #3a3a3a", marginTop: 26, paddingTop: 20, gap: 16, flexWrap: "wrap", ...dl(3) }}>
             <span className="mono" style={{ color: "#8ea1ff" }}>
               {p.catatan}
             </span>
@@ -393,8 +403,8 @@ export default function Landing() {
         <CekRute />
       </main>
 
-      <footer className="footer">
-        <div className="cols">
+      <footer className="footer screen">
+        <div className="cols rv">
           <div>
             <span className="bracket">[ Indeks ]</span>
             <ul>
@@ -435,10 +445,10 @@ export default function Landing() {
           </div>
         </div>
         {/* Wordmark selalu pas selebar halaman di semua ukuran layar */}
-        <svg className="huge" viewBox="0 0 1000 152" preserveAspectRatio="xMidYMid meet" aria-hidden focusable="false">
+        <svg className="huge rv" style={dl(1)} viewBox="0 0 1000 152" preserveAspectRatio="xMidYMid meet" aria-hidden focusable="false">
           <text x="-9" y="146" textLength="1009" lengthAdjust="spacingAndGlyphs">HAULMARK</text>
         </svg>
-        <div className="bottom mono">
+        <div className="bottom mono rv" style={dl(2)}>
           <span>© 2026 Haulmark · proyek akademik</span>
           <span>Tugas Proyek Sistem Informasi Cerdas</span>
         </div>
@@ -480,8 +490,8 @@ function CekRute() {
   }
 
   return (
-    <section className="cta" id="cek">
-      <div>
+    <section className="cta screen" id="cek">
+      <div className="rv">
         <span className="bracket">[ Punya rute yang ingin dicek? ]</span>
         <h2 className="display">
           Anda bawa <span className="hl">rutenya</span>.<br />
@@ -491,7 +501,7 @@ function CekRute() {
           Pilih rute, jenis muatan, dan bulan kirim. Model membaca pola tiga tahun, lalu langsung menghitung peluang terlambatnya.
         </p>
       </div>
-      <form onSubmit={submit} className="form-grid" aria-label="Cek risiko keterlambatan rute">
+      <form onSubmit={submit} className="form-grid rv" style={dl(2)} aria-label="Cek risiko keterlambatan rute">
         <div className="field">
           <label htmlFor="asal">Kota asal</label>
           <select id="asal" value={asal} onChange={(e) => { setAsal(e.target.value); setTujuan(""); setHasil(null); }} required>

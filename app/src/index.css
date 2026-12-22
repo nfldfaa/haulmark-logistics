@@ -203,7 +203,7 @@ img { display: block; max-width: 100%; }
 .card { background: var(--surface-2); border: 1px solid var(--line); padding: 22px 20px 20px; display: flex; flex-direction: column; }
 .card .art { height: 200px; margin: 16px 0 34px; background: repeating-linear-gradient(135deg, var(--surface-3) 0 9px, var(--line) 9px 10px); display: grid; place-items: center; color: var(--text); }
 
-#dataset, #hasil, #proses { scroll-margin-top: 72px; }
+#dataset, #hasil, #proses { scroll-margin-top: 0; }
 .dark-sec { background: var(--band); color: #fff; padding: 64px 24px 56px; margin-top: 120px; }
 .dark-sec .head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 36px; border-bottom: 1px solid #3a3a3a; gap: 16px; flex-wrap: wrap; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -994,7 +994,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 /* desktop: setiap bagian setinggi satu layar, isi di tengah, gulir menempel lembut */
 @media (min-width: 1181px) and (min-height: 620px) {
   html:has(.landing) { scroll-snap-type: y mandatory; }
-  .screen { min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); scroll-snap-align: start; }
+  .screen { min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); scroll-snap-align: start; scroll-margin-top: 0; }
   .hero.screen { max-height: none; }
   .section.screen, .dark-sec.screen, .footer.screen { display: flex; flex-direction: column; justify-content: center; padding-top: clamp(28px, 6vh, 64px); padding-bottom: clamp(28px, 6vh, 64px); margin-top: 0; }
   .cta.screen { align-content: center; align-items: center; padding-top: clamp(28px, 6vh, 64px); padding-bottom: clamp(28px, 6vh, 64px); }

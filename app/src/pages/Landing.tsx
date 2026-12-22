@@ -448,7 +448,7 @@ export default function Landing() {
         <svg className="huge rv" style={dl(1)} viewBox="0 0 1000 152" preserveAspectRatio="xMidYMid meet" aria-hidden focusable="false">
           <text x="-9" y="146" textLength="1009" lengthAdjust="spacingAndGlyphs">HAULMARK</text>
         </svg>
-        <div className="bottom mono rv" style={dl(2)}>
+        <div className="bottom mono">
           <span>© 2026 Haulmark · proyek akademik</span>
           <span>Tugas Proyek Sistem Informasi Cerdas</span>
         </div>

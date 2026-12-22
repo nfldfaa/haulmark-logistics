@@ -94,9 +94,9 @@ describe("fitur baru", () => {
   it("pop up sumber data muncul sekali setelah login dan bisa ditutup", async () => {
     sessionStorage.setItem("lk_notice", "1");
     mount("/dashboard");
-    expect(await screen.findByRole("dialog", { name: /Data dari Kaggle/i }, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: /Data (dari Kaggle|simulasi)/i }, { timeout: 4000 })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Tutup informasi" }));
-    expect(screen.queryByRole("dialog", { name: /Data dari Kaggle/i })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: /Data (dari Kaggle|simulasi)/i })).toBeNull();
     expect(sessionStorage.getItem("lk_notice")).toBeNull();
     cleanup();
   });

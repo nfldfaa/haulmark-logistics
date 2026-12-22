@@ -63,10 +63,12 @@ export function SourceNotice() {
         </button>
         <div className="bracket">[ Informasi sumber data ]</div>
         <h2 id="notice-t" className="display">
-          Data dari <span className="hl">Kaggle</span>
+          {data.meta.data_contoh ? <>Data <span className="hl">simulasi</span></> : <>Data dari <span className="hl">Kaggle</span></>}
         </h2>
         <p>
-          Dashboard ini mengolah <b>Logistics Operations Database</b> (yogape): data operasi perusahaan truk selama tiga tahun, 2022–2024.
+          {data.meta.data_contoh
+            ? <>Angka di dashboard ini berasal dari data simulasi yang meniru struktur <b>Logistics Operations Database</b> (Kaggle, yogape): operasi perusahaan truk 2022–2024. Pipeline yang sama siap memakai CSV aslinya.</>
+            : <>Dashboard ini mengolah <b>Logistics Operations Database</b> (yogape): data operasi perusahaan truk selama tiga tahun, 2022–2024.</>}
         </p>
         <div className="notice-facts">
           <div><b>{tables.length}</b><span>tabel</span></div>
@@ -74,11 +76,11 @@ export function SourceNotice() {
           <div><b>36</b><span>bulan</span></div>
         </div>
         {data.meta.data_contoh && (
-          <p className="notice-fine">Angka yang tampil saat ini masih data simulasi berstruktur sama, sampai CSV asli dijalankan lewat pipeline.</p>
+          <p className="notice-fine">Cara pembuatan dan asumsinya dijelaskan di menu Sumber &amp; Metode.</p>
         )}
         <div className="notice-act">
           <a className="btn sm" href={KAGGLE} target="_blank" rel="noreferrer">
-            Lihat dataset <ArrowSquareOutIcon size={16} weight="bold" />
+            {data.meta.data_contoh ? "Lihat struktur acuan" : "Lihat dataset"} <ArrowSquareOutIcon size={16} weight="bold" />
           </a>
           <button className="btn-ghost" onClick={() => setOpen(false)}>Masuk ke dashboard</button>
         </div>

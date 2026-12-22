@@ -135,7 +135,7 @@ export default function Landing() {
         </nav>
         <div className="nav-right">
           <span className="mono muted hide-sm" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span className="dot" /> Data 2022–2024
+            <span className="dot" /> {data?.meta?.data_contoh ? "Data simulasi 2022–2024" : "Data 2022–2024"}
           </span>
           <Link to="/masuk" className="btn-dark">
             Masuk dashboard
@@ -232,7 +232,9 @@ export default function Landing() {
                 <span className="hl">Muatan</span>, <span className="hl">rute</span>, <span className="hl">armada</span>. Satu dataset, bukan tiga spreadsheet.
               </h2>
               <p className="quote-line blue desc" style={{ maxWidth: 620, marginTop: 28 }}>
-                Sumbernya Logistics Operations Database di Kaggle, berisi data operasional perusahaan truk selama tiga tahun. Jarak, berat, dan BBM kami ubah ke km, kg, dan liter, sedangkan nilai uang tetap dalam dolar AS ($).
+                {data?.meta?.data_contoh
+                  ? "Strukturnya meniru Logistics Operations Database di Kaggle, data operasional perusahaan truk selama tiga tahun. Isinya masih data simulasi yang dibangkitkan dengan Python, dan cara pembuatannya dijelaskan di dashboard. Jarak, berat, dan BBM memakai km, kg, dan liter, sedangkan uang dalam dolar AS ($)."
+                  : "Sumbernya Logistics Operations Database di Kaggle, berisi data operasional perusahaan truk selama tiga tahun. Jarak, berat, dan BBM kami ubah ke km, kg, dan liter, sedangkan nilai uang tetap dalam dolar AS ($)."}
               </p>
             </div>
           </div>
@@ -419,6 +421,7 @@ export default function Landing() {
                   Kaggle · Logistics Operations Database ↗
                 </a>
               </li>
+              {data?.meta?.data_contoh && <li><span className="mono muted">Isi data: simulasi berstruktur sama</span></li>}
               <li><span className="mono muted">Lisensi mengikuti halaman dataset</span></li>
             </ul>
           </div>

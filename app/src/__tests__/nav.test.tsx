@@ -34,5 +34,5 @@ describe("pindah halaman lewat sidebar tidak membuat aplikasi kosong", () => {
     spy.mockRestore();
     expect(errs).toEqual([]);
     cleanup();
-  });
+  }, 20000); // tujuh halaman berisi grafik dirender berurutan, butuh lebih dari 5 detik bawaan
 });

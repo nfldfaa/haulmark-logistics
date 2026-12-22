@@ -120,7 +120,7 @@ export const EXPLAIN: Explain[] = [
     komponen: "Menu pendukung",
     ringkas: "Asal data, alur pengolahan, metode yang dipakai, dan jawaban pertanyaan tugas.",
     tampil: [
-      "Kartu dataset Kaggle dan daftar tabelnya.",
+      "Kartu sumber data, termasuk keterangan bila datanya simulasi, dan daftar tabelnya.",
       "Alur lima tahap dari data mentah ke keputusan.",
       "Metode kecerdasan beserta hasil ujinya, asumsi, dan jawaban bagian E.",
     ],

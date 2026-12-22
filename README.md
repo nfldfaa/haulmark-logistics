@@ -19,11 +19,21 @@ data/raw/*.csv  ──►  pipeline/build_insights.py (Python: pandas + scikit-l
 
 ## Dataset
 
-Logistics Operations Database (Kaggle, yogape): https://www.kaggle.com/datasets/yogape/logistics-operations-database
-3 tahun operasional truk 2022–2024, 14 tabel CSV.
+Struktur acuan: Logistics Operations Database (Kaggle, yogape): https://www.kaggle.com/datasets/yogape/logistics-operations-database
+(operasi perusahaan truk 2022–2024).
 
-> Repo ini dikirim dengan **data contoh (simulasi)** yang meniru struktur dataset tersebut, karena file asli belum dimuat.
-> Dashboard menampilkan banner "Data contoh" selama data contoh dipakai.
+> **Angka yang tampil saat ini berasal dari data simulasi**, karena file CSV asli belum dimuat.
+> Data dibangkitkan oleh `pipeline/generate_sample.py` (seed 42) dengan 12 file CSV yang meniru tabel, kolom, dan satuan dataset tersebut.
+> Selama `meta.data_contoh` bernilai `true`, landing, dashboard (popup sumber data dan menu Sumber & Metode), dan slide presentasi
+> menandai bahwa datanya simulasi beserta asumsinya.
+>
+> Asumsi pembuatan data simulasi:
+> - volume muatan tumbuh sekitar 9% per tahun, lebih ramai menjelang kuartal IV, dan lebih sepi di akhir pekan;
+> - peluang telat sengaja dinaikkan untuk rute jauh, musim dingin (Des–Feb), hari Jumat, muatan Refrigerated, truk tua, dan sopir kurang berpengalaman;
+> - tujuh truk dibuat lebih boros BBM;
+> - nama kolom adalah asumsi dan perlu dicocokkan ulang dengan file asli.
+>
+> Karena polanya ditanam, hasil model menunjukkan bahwa metodenya bekerja, bukan kondisi perusahaan yang sebenarnya.
 
 ### Memakai CSV asli dari Kaggle
 

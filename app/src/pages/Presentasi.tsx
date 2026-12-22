@@ -110,7 +110,7 @@ function build(d: any): Slide[] {
         <div className="s-cover open">
           <div className="bracket">[ Tugas proyek · Sistem Informasi Cerdas ]</div>
           <h1 className="display">Intelligent <span className="hl">Logistics</span> Dashboard</h1>
-          <p>Dashboard cerdas untuk memantau, menganalisis, dan memberi rekomendasi operasi armada truk, dibangun dari Logistics Operations Database (Kaggle).</p>
+          <p>Dashboard cerdas untuk memantau, menganalisis, dan memberi rekomendasi operasi armada truk, {d.meta.data_contoh ? "memakai data simulasi berstruktur Logistics Operations Database (Kaggle)." : "dibangun dari Logistics Operations Database (Kaggle)."}</p>
           <div className="s-team" aria-label="Anggota kelompok">
             {TIM.map(([nama, nim]) => (
               <div key={nim}><b>{nama}</b><span>{nim}</span></div>
@@ -164,8 +164,10 @@ function build(d: any): Slide[] {
       body: (
         <div className="s-split">
           <div>
-            <H a="Data dari" b="Kaggle" />
-            <p className="s-p">Logistics Operations Database (yogape): catatan operasi perusahaan truk selama tiga tahun. Tabel-tabelnya saling terhubung lewat ID muatan, perjalanan, truk, dan sopir.</p>
+            {d.meta.data_contoh ? <H a="Data" b="simulasi" /> : <H a="Data dari" b="Kaggle" />}
+            <p className="s-p">{d.meta.data_contoh
+              ? "Strukturnya meniru Logistics Operations Database (Kaggle, yogape): operasi perusahaan truk 2022–2024. Isinya dibangkitkan dengan Python karena CSV asli belum dimuat, dengan pola telat yang sengaja ditanam. Pipeline yang sama siap memakai data asli."
+              : "Logistics Operations Database (yogape): catatan operasi perusahaan truk selama tiga tahun. Tabel-tabelnya saling terhubung lewat ID muatan, perjalanan, truk, dan sopir."}</p>
             <div className="s-tags">{tables.map((t: any) => <span key={t.tabel}>{t.tabel}</span>)}</div>
           </div>
           <div className="s-stack">

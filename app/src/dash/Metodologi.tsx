@@ -94,16 +94,16 @@ export default function Metodologi() {
           <Link to="/presentasi" className="btn sm"><PresentationChartIcon size={16} weight="bold" /> Buka mode presentasi</Link>
         </div>
         <div className="mm-src">
-          <div className="mm-src-h"><span className="dot blue" /> Sumber data</div>
+          <div className="mm-src-h"><span className="dot blue" /> {meta.data_contoh ? "Data simulasi" : "Sumber data"}</div>
           <h3>Logistics Operations Database</h3>
-          <p>Kaggle · yogape · operasi perusahaan truk {meta.periode.dari.slice(0, 4)}–{meta.periode.sampai.slice(0, 4)}</p>
+          <p>{meta.data_contoh ? "Struktur acuan dari Kaggle (yogape), isi dibangkitkan dengan Python" : "Kaggle · yogape"} · operasi perusahaan truk {meta.periode.dari.slice(0, 4)}–{meta.periode.sampai.slice(0, 4)}</p>
           <div className="mm-src-n">
             <div><b>{tables.length}</b><span>tabel</span></div>
             <div><b>{num(rows)}</b><span>baris</span></div>
             <div><b>36</b><span>bulan</span></div>
           </div>
-          <a href={meta.sumber_url} target="_blank" rel="noreferrer" className="mm-src-a">Buka di Kaggle <ArrowSquareOutIcon size={14} weight="bold" /></a>
-          {meta.data_contoh && <p className="mm-fine">Angka saat ini masih simulasi berstruktur sama sampai CSV asli dijalankan.</p>}
+          <a href={meta.sumber_url} target="_blank" rel="noreferrer" className="mm-src-a">{meta.data_contoh ? "Lihat struktur acuan di Kaggle" : "Buka di Kaggle"} <ArrowSquareOutIcon size={14} weight="bold" /></a>
+          {meta.data_contoh && <p className="mm-fine">File CSV asli belum dimuat, jadi semua angka di dashboard berasal dari data simulasi. Cara pembuatan dan asumsinya ada di bagian Asumsi dan batasan.</p>}
         </div>
       </section>
 
@@ -175,6 +175,14 @@ export default function Metodologi() {
           <li>Target OTD 90% mengikuti acuan industri. Target lain = rata-rata 2022–2023 diperbaiki 5%.</li>
           <li>Margin operasional hanya mengurangi BBM dan perawatan, belum gaji sopir dan biaya tetap.</li>
           <li>Posisi armada diambil dari event terakhir karena dataset tidak memuat GPS.</li>
+          {meta.data_contoh && (
+            <>
+              <li>Data simulasi dibangkitkan dengan Python (generate_sample.py, seed 42) mengikuti tabel, kolom, dan satuan dataset Kaggle. Nama kolom adalah asumsi dan dicocokkan ulang saat CSV asli dimuat.</li>
+              <li>Volume muatan dibuat tumbuh sekitar 9% per tahun, lebih ramai menjelang kuartal IV, dan lebih sepi di akhir pekan.</li>
+              <li>Pola telat sengaja ditanam: peluang telat naik pada rute jauh, musim dingin (Desember–Februari), hari Jumat, muatan Refrigerated, truk tua, dan sopir yang kurang berpengalaman. Tujuh truk dibuat lebih boros BBM.</li>
+              <li>Karena pola ditanam, hasil model menunjukkan bahwa metodenya bekerja, bukan kondisi perusahaan yang sebenarnya.</li>
+            </>
+          )}
         </ol>
       </Block>
 

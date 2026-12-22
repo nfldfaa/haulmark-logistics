@@ -1025,6 +1025,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 
   .footer.screen .huge { margin: clamp(20px, 5vh, 110px) 0 clamp(12px, 3vh, 40px); }
 
+  /* cek rute + footer: tinggi mengikuti isi, footer berhenti rata bawah layar */
+  .cta.screen, .footer.screen { min-height: 0; }
+  .cta.screen { padding-top: clamp(40px, 8vh, 96px); padding-bottom: clamp(36px, 7vh, 88px); }
+  .footer.screen { scroll-snap-align: end; justify-content: flex-start; padding-top: 0; padding-bottom: 28px; }
+
   /* hasil: ruang dekorasi menyesuaikan tinggi layar */
   #hasil .sec-panel { padding: clamp(20px, 3.6vh, 40px) 34px clamp(20px, 3.6vh, 40px); }
   #hasil .sec-panel h2 { font-size: clamp(30px, 5.2vh, 58px); margin-top: clamp(10px, 2vh, 22px); }

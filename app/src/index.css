@@ -970,7 +970,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* elemen muncul saat masuk layar; --d mengatur urutan */
-.rv { opacity: 0; transform: translate3d(0, 34px, 0); transition: opacity .9s var(--ease-out), transform 1.05s var(--ease-out); transition-delay: calc(var(--d, 0) * 90ms); }
+.rv { opacity: 0; transform: translate3d(0, 64px, 0) scale(.97); transition: opacity .9s var(--ease-out), transform 1.05s var(--ease-out); transition-delay: calc(var(--d, 0) * 90ms); }
 .rv.is-in { opacity: 1; transform: none; }
 .hero-title > .rv { transform: translate3d(0, .5em, 0); }
 .hero-title > .rv.is-in { transform: none; }
@@ -1047,11 +1047,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
    ========================================================= */
 /* muncul saat digulir: geser + blur yang menajam; hover tidak ikut tertunda */
 .rv {
-  filter: blur(10px);
+  filter: blur(16px);
   transition-property: opacity, transform, filter, translate, box-shadow, border-color, background-color;
-  transition-duration: .9s, 1.05s, 1s, .35s, .35s, .35s, .35s;
+  transition-duration: 1s, 1.25s, 1.1s, .35s, .35s, .35s, .35s;
   transition-timing-function: var(--ease-out);
-  transition-delay: calc(var(--d, 0) * 90ms), calc(var(--d, 0) * 90ms), calc(var(--d, 0) * 90ms), 0s, 0s, 0s, 0s;
+  transition-delay: calc(.08s + var(--d, 0) * 110ms), calc(.08s + var(--d, 0) * 110ms), calc(.08s + var(--d, 0) * 110ms), 0s, 0s, 0s, 0s;
 }
 .rv.is-in { filter: none; }
 .gantt.rv { filter: none; }
@@ -1059,7 +1059,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 .gantt.is-in .lab, .gantt.is-in .seg-l { filter: none; }
 
 /* motion blur: foto kabur sesaat mengikuti kecepatan gulir */
-.landing .px-img { filter: blur(calc(var(--sv, 0) * 6px)); scale: 1; transition: scale .9s var(--ease-out); }
+.landing .px-img { filter: blur(calc(var(--sv, 0) * 12px)); scale: 1; transition: scale .9s var(--ease-out); }
 
 /* bilah progres gulir di bawah navigasi */
 .landing .nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform-origin: left center; transform: scaleX(var(--sp, 0)); pointer-events: none; }
@@ -1119,10 +1119,100 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 .footer .cols a:hover { color: var(--accent); }
 .footer .cols a:hover::after { transform: scaleX(1); transform-origin: left center; }
 
+/* =========================================================
+   LANDING: efek per bagian yang terasa (desktop)
+   Bagian yang pergi mengecil, melambat, kabur, dan memudar;
+   bagian yang datang naik menutupinya dengan bayangan.
+   ========================================================= */
+@media (min-width: 1181px) and (min-height: 620px) {
+  .landing .screen[data-fx] {
+    position: relative;
+    transform-origin: 50% 0%;
+    translate: 0 calc(var(--en, 0) * 16vh + var(--ex, 0) * 34vh);
+    scale: calc(1 - var(--en, 0) * .06 - var(--ex, 0) * .12);
+    opacity: calc(1 - var(--en, 0) * .4 - var(--ex, 0) * .8);
+    filter: blur(calc(var(--ex, 0) * 10px + var(--en, 0) * 4px + var(--sv, 0) * 2px));
+    box-shadow: 0 -40px 80px -40px rgba(0, 0, 0, calc(var(--en, 0) * .45));
+    will-change: translate, scale, opacity, filter;
+  }
+  .landing .screen[data-fx]:not(.dark-sec) { background-color: var(--surface); }
+}
+/* foto ubin: zoom keluar pelan saat muncul */
+.tile.rv .px-img { scale: 1.3; transition-duration: 1.8s; }
+.tile.rv.is-in .px-img { scale: 1; }
+.tile.rv.is-in:hover .px-img { scale: 1.07; transition-duration: .9s; }
+/* hero: foto masuk dari zoom dan kabur saat halaman dibuka */
+.landing .hero-media .px-img { animation: hero-zoom 1.8s var(--ease-out) both; }
+@keyframes hero-zoom { from { scale: 1.22; filter: blur(14px); opacity: .4; } }
+/* judul besar ikut kabur tipis saat digulir cepat */
+.landing .display { filter: blur(calc(var(--sv, 0) * 2.5px)); }
+
+/* =========================================================
+   PRESENTASI: transisi antarslide, isi muncul bergiliran,
+   dan kanvas slide tetap putih walau mode gelap
+   ========================================================= */
+.deck-top { position: relative; }
+.deck-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform-origin: left center; transform: scaleX(var(--dp, 0)); transition: transform .6s var(--ease-out); }
+.deck-dots button { transition: width .4s var(--ease-out), background-color .3s ease; }
+.slide { animation: none; }
+.slide[data-dir="next"] { animation: slide-next .75s var(--ease-out) both; }
+.slide[data-dir="prev"] { animation: slide-prev .75s var(--ease-out) both; }
+@keyframes slide-next { from { opacity: 0; transform: translateX(7%) scale(.95); filter: blur(16px); } }
+@keyframes slide-prev { from { opacity: 0; transform: translateX(-7%) scale(.95); filter: blur(16px); } }
+.slide > * { animation: s-up .85s var(--ease-out) both; animation-delay: calc(.18s + var(--i, 0) * .1s); }
+.slide > :nth-child(2) { --i: 1; } .slide > :nth-child(3) { --i: 2; } .slide > :nth-child(4) { --i: 3; } .slide > :nth-child(5) { --i: 4; } .slide > :nth-child(6) { --i: 5; }
+@keyframes s-up { from { opacity: 0; transform: translateY(2.4cqw); filter: blur(8px); } }
+.s-cards > *, .s-methods > *, .s-stack > *, .s-rank > *, .s-recs > *, .s-flow > li, .s-tags > span, .s-split > * { animation: s-pop .8s var(--ease-out) both; animation-delay: calc(.38s + var(--j, 0) * .08s); }
+:is(.s-cards, .s-methods, .s-stack, .s-rank, .s-recs, .s-flow, .s-tags, .s-split) > :nth-child(2) { --j: 1; }
+:is(.s-cards, .s-methods, .s-stack, .s-rank, .s-recs, .s-flow, .s-tags, .s-split) > :nth-child(3) { --j: 2; }
+:is(.s-cards, .s-methods, .s-stack, .s-rank, .s-recs, .s-flow, .s-tags, .s-split) > :nth-child(4) { --j: 3; }
+:is(.s-cards, .s-methods, .s-stack, .s-rank, .s-recs, .s-flow, .s-tags, .s-split) > :nth-child(5) { --j: 4; }
+:is(.s-cards, .s-methods, .s-stack, .s-rank, .s-recs, .s-flow, .s-tags, .s-split) > :nth-child(6) { --j: 5; }
+:is(.s-cards, .s-methods, .s-stack, .s-rank, .s-recs, .s-flow, .s-tags, .s-split) > :nth-child(n+7) { --j: 6; }
+@keyframes s-pop { from { opacity: 0; transform: translateY(1.6cqw) scale(.96); filter: blur(6px); } }
+.s-bar i { transform-origin: left center; animation: s-grow 1.2s .6s var(--ease-out) both; }
+.s-bar em { animation: s-up .7s 1.2s var(--ease-out) both; }
+@keyframes s-grow { from { transform: scaleX(0); } }
+.s-big b { animation: s-big 1s .3s var(--ease-out) both; transform-origin: left bottom; }
+@keyframes s-big { from { opacity: 0; transform: scale(.7); filter: blur(12px); } }
+/* kartu di slide terangkat saat disorot */
+.s-cards > div, .s-methods > div, .s-recs > div, .s-stack div { transition: translate .3s var(--ease-out), background-color .3s ease; }
+.s-cards > div:hover, .s-methods > div:hover { translate: 0 -.5cqw; }
+.deck[data-theme="dark"] .slide {
+  color-scheme: light;
+  color: #1a1a1a;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #f2f2f2;
+  --line: #e2e2e2;
+  --line-strong: #1a1a1a;
+  --text: #1a1a1a;
+  --text-2: #5c5c5c;
+  --text-3: #8a8a8a;
+  --accent: #2b4eff;
+  --accent-ink: #1c38d6;
+  --accent-soft: #eef1ff;
+  --on-accent: #ffffff;
+  --good: #1b8a3a;
+  --good-soft: #eaf5ed;
+  --warn: #b97800;
+  --warn-soft: #fbf3e2;
+  --bad: #d7263d;
+  --bad-soft: #fcebed;
+  --band: #1e1e1e; /* blok gelap landing */
+  --band-2: #2a2a2a;
+  --hero-ghost: #e7eaf6;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   html:has(.landing) { scroll-snap-type: none; }
   .rv, .gantt .lab, .gantt .seg-l, .gantt .seg, .px-img { opacity: 1 !important; transform: none !important; }
   .rv, .gantt .lab, .gantt .seg-l, .px-img { filter: none !important; }
   .landing .nav::after { display: none; }
+  .landing .screen[data-fx] { translate: none !important; scale: none !important; opacity: 1 !important; filter: none !important; box-shadow: none !important; }
+  .tile.rv .px-img, .landing .display { scale: 1 !important; filter: none !important; }
 }

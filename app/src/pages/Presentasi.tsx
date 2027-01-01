@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon, ArrowRightIcon, ArrowsInIcon, ArrowsOutIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, PulseIcon, SquaresFourIcon, XIcon,
@@ -16,6 +16,9 @@ export default function Presentasi() {
   const { data } = useData();
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
+  const prev = useRef(0);
+  const dir = i >= prev.current ? "next" : "prev";
+  useEffect(() => { prev.current = i; }, [i]);
 
   const slides = data ? build(data) : [];
   const n = slides.length;
@@ -44,7 +47,7 @@ export default function Presentasi() {
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
 
   return (
-    <div className="deck" data-theme={theme}>
+    <div className="deck" data-theme={theme} style={{ "--dp": n ? (i + 1) / n : 0 } as CSSProperties}>
       <header className="deck-top">
         <span className="brand"><span className="brand-mark" /><span className="brand-name">HAULMARK</span></span>
         <span className="deck-k">{s.e ? `${s.e} · ` : ""}{s.k}</span>
@@ -55,7 +58,7 @@ export default function Presentasi() {
         </div>
       </header>
       <main className="deck-stage">
-        <section className="slide" key={i} aria-roledescription="slide" aria-label={`${i + 1} dari ${n}`}>{s.body}</section>
+        <section className="slide" key={i} data-dir={dir} aria-roledescription="slide" aria-label={`${i + 1} dari ${n}`}>{s.body}</section>
       </main>
       <footer className="deck-bot">
         <button className="btn-ghost" onClick={() => go(-1)} disabled={i === 0} aria-label="Slide sebelumnya"><ArrowLeftIcon size={14} /> Sebelumnya</button>

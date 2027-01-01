@@ -3,7 +3,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { compact, num, useData, monthName } from "../lib";
 import { predictRisk, riskLabel, riskLevel } from "../predict";
-import { useParallax, useReveal, useScrollFx } from "../reveal";
+import { useParallax, useReveal, useScrollFx, useSectionFx } from "../reveal";
 
 /** urutan tunda animasi muncul (dikali 90 ms di CSS) */
 const dl = (n: number) => ({ ["--d" as any]: n }) as CSSProperties;
@@ -127,6 +127,7 @@ export default function Landing() {
   useReveal([data, tab]);
   useParallax([data]);
   useScrollFx();
+  useSectionFx([data]);
   return (
     <div className="landing page-in">
       <a href="#isi" className="skip">

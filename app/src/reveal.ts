@@ -97,7 +97,7 @@ export function useScrollFx() {
       const now = performance.now();
       const y = window.scrollY;
       const dt = Math.max(16, now - lastT);
-      const inst = Math.min(1, Math.abs(y - lastY) / dt / 2.2); // ~2,2 px/ms = kecepatan penuh
+      const inst = Math.min(1, Math.abs(y - lastY) / dt / 1.4); // ~1,4 px/ms = kecepatan penuh
       lastY = y;
       lastT = now;
       v = still ? 0 : Math.max(inst, v * 0.86);
@@ -120,4 +120,54 @@ export function useScrollFx() {
       root.style.removeProperty("--sv");
     };
   }, []);
+}
+
+/**
+ * Efek per bagian (desktop): tiap bagian layar penuh di landing mendapat `--en`
+ * (0–1, seberapa jauh bagian itu dari posisi masuk) dan `--ex` (0–1, seberapa jauh
+ * ia sudah keluar ke atas). CSS memakainya untuk mengecilkan, mengaburkan, dan
+ * memudarkan bagian yang pergi, serta menaikkan bagian yang datang.
+ */
+export function useSectionFx(deps: unknown[] = []) {
+  useEffect(() => {
+    const mq = window.matchMedia?.("(min-width: 1181px) and (min-height: 620px)");
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".landing .screen:not(.cta):not(.footer)"));
+    if (!els.length) return;
+    let raf = 0;
+    const clear = () => els.forEach((el) => {
+      delete el.dataset.fx;
+      el.style.removeProperty("--en");
+      el.style.removeProperty("--ex");
+    });
+    const update = () => {
+      raf = 0;
+      if (reduced() || !mq?.matches) return clear();
+      const vh = window.innerHeight || 1;
+      const nav = (document.querySelector(".landing .nav") as HTMLElement | null)?.offsetHeight ?? 68;
+      const span = Math.max(1, vh - nav);
+      for (const el of els) {
+        el.dataset.fx = "";
+        const r = el.getBoundingClientRect();
+        const en = Math.max(0, Math.min(1, Math.min(r.top - nav, r.bottom - vh) / span));
+        const ex = Math.max(0, Math.min(1, (nav - r.top - Math.max(0, r.height - span)) / span));
+        el.style.setProperty("--en", en < 0.002 ? "0" : en.toFixed(3));
+        el.style.setProperty("--ex", ex < 0.002 ? "0" : ex.toFixed(3));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    mq?.addEventListener?.("change", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      mq?.removeEventListener?.("change", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      clear();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 }

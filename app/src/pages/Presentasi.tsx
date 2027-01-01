@@ -20,7 +20,7 @@ export default function Presentasi() {
   const dir = i >= prev.current ? "next" : "prev";
   useEffect(() => { prev.current = i; }, [i]);
   useLayoutEffect(() => {
-    document.querySelectorAll<HTMLElement>(".slide :is(.s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-flow > li, .s-rank > div)").forEach((el) => el.classList.add("glass"));
+    document.querySelectorAll<HTMLElement>(".slide :is(.s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-rank > div)").forEach((el) => el.classList.add("glass"));
   }, [i, data]);
   // kaca cair: kilau mengikuti kursor di kartu slide dan tombol deck
   const onGlassMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -101,7 +101,7 @@ const TIM: [string, string][] = [
   ["M. Vicky N. A.", "A12.2023.07069"],
 ];
 
-const GLASS = ".s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-flow > li, .s-rank > div, .deck-bot .btn-ghost, .deck-bot .btn, .deck-tools .icon-btn";
+const GLASS = ".s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-rank > div, .deck-bot .btn-ghost, .deck-bot .btn, .deck-tools .icon-btn";
 
 const H = ({ a, b }: { a: string; b: string }) => (
   <h2 className="display s-h">{a} <span className="hl">{b}</span></h2>

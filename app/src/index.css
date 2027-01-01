@@ -1247,6 +1247,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 .deck-bot .btn-ghost:hover:not(:disabled), .deck-tools .icon-btn:hover, .deck-bot .btn:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); }
 .deck-bot .btn-ghost:hover:not(:disabled)::after, .deck-tools .icon-btn:hover::after, .deck-bot .btn:hover:not(:disabled)::after { opacity: 1; }
 .deck-dots button:hover { background: var(--text-3); }
+/* langkah bernomor: nomornya memakai ::before, jadi sorotannya tanpa lapisan kaca */
+.s-flow li { transition: background-color .3s ease, padding-left .35s var(--ease-out); }
+.s-flow li:hover { background: linear-gradient(90deg, var(--accent-soft), var(--surface)); padding-left: 2.6cqw; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

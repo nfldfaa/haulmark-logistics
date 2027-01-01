@@ -430,7 +430,7 @@ function Klaster({ a }: { a: any }) {
           </div>
         </Panel>
         <HowItWorks title={a.metode}>
-          Setiap rute digambarkan dengan empat angka: jarak, persentase tepat waktu, pendapatan per km, dan biaya BBM per km. Angka itu distandardisasi, lalu K-Means mengelompokkan rute yang mirip. Nama klaster diberi otomatis dari pusatnya: ketepatan terendah menjadi "Rawan terlambat", pendapatan per km tertinggi menjadi "Bernilai tinggi", dan seterusnya.
+          Setiap rute digambarkan dengan empat angka: jarak, persentase tepat waktu, pendapatan per km, dan biaya BBM per km. Angka itu distandardisasi, lalu K-Means mengelompokkan rute yang mirip. Nama klaster diberi otomatis dari pusatnya: ketepatan terendah menjadi "Rawan terlambat", pendapatan per km tertinggi menjadi "Bernilai tinggi", ketepatan tertinggi dari sisanya menjadi "Paling tepat waktu", dan pendapatan per km terendah dari sisanya menjadi "Pendapatan rendah".
           Manajer bisa menetapkan kebijakan per kelompok rute, bukan satu per satu.
         </HowItWorks>
       </div>

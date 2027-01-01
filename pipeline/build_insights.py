@@ -498,16 +498,20 @@ def main(raw, out):
                          "aktual_pct": r(row.aktual * 100, 1), "pengiriman": int(row.n), "jarak_km": r(row.jarak_km, 0)}
                         for row in risk_route.sort_values("prediksi", ascending=False).itertuples()],
     }
+    km_route = md.groupby("route_id")["km"].mean().to_dict()
     simulator = {
         "intercept": r(clf.intercept_[0], 6), "fitur": feat_names,
         "mean": [r(v, 6) for v in scaler.mean_], "scale": [r(v, 6) for v in scaler.scale_],
         "coef": [r(v, 6) for v in clf.coef_[0]],
         "jenis_muatan": types, "booking": books,
         "rute": [{"route_id": row.route_id, "label": row.label, "jarak_km": r(row.distance_km, 0),
+                  # model dilatih dengan jarak tempuh aktual per perjalanan, jadi simulator memakai rata-ratanya per rute
+                  "km_model": r(km_route.get(row.route_id, row.distance_km), 1),
                   "riwayat_telat_rute": r(route_rate.get(row.route_id, prior), 4)}
                  for row in routes.sort_values("label").itertuples()],
         "default": {"weight_kg": r(md["weight_kg"].median(), 0), "truck_age": r(md["truck_age"].median(), 0),
                     "experience": r(md["experience"].median(), 0)},
+        "rentang": {k: [r(md[k].quantile(0.01), 0), r(md[k].quantile(0.99), 0)] for k in ("weight_kg", "truck_age", "experience")},
     }
 
     # 2) Peramalan volume muatan bulanan: tren linear + musiman (dummy bulan), OLS
@@ -582,12 +586,17 @@ def main(raw, out):
     best_val = rest["pendapatan_per_km"].idxmax()
     names[best_val] = "Bernilai tinggi"
     rest = rest.drop(best_val)
+    # sisa klaster diberi nama dari ciri yang benar-benar menonjol, supaya label tidak menyesatkan
     if len(rest):
-        far = rest["jarak_km"].idxmax()
-        names[far] = "Jarak jauh stabil"
-        rest = rest.drop(far)
+        reliable = rest["tepat_waktu"].idxmax()
+        names[reliable] = "Paling tepat waktu"
+        rest = rest.drop(reliable)
+    if len(rest):
+        cheap = rest["pendapatan_per_km"].idxmin()
+        names[cheap] = "Pendapatan rendah"
+        rest = rest.drop(cheap)
     for c in rest.index:
-        names[c] = "Jarak pendek efisien" if cent.loc[c, "jarak_km"] < cent["jarak_km"].median() else "Standar"
+        names[c] = "Standar"
     segments = {
         "metode": f"K-Means (k={k}) pada fitur rute yang distandardisasi: jarak, ketepatan waktu, pendapatan/km, biaya BBM/km",
         "klaster": [{"id": int(c), "nama": names[c], "jumlah_rute": int((seg["klaster"] == c).sum()),
@@ -604,15 +613,16 @@ def main(raw, out):
     months_test = max(1, test["month"].nunique())
     rr = risk_route[risk_route["n"] >= 30].sort_values("prediksi", ascending=False).head(4)
     for row in rr.itertuples():
-        buf_h = max(1, int(np.ceil((row.telat_median or 60) / 60)))
+        med_delay = 60.0 if pd.isna(row.telat_median) else float(row.telat_median)
+        buf_h = max(1, int(np.ceil(med_delay / 60)))
         late_pm = row.aktual * row.n / months_test
         recs.append({
             "kategori": "Jadwal & rute", "target": row.label,
             "judul": f"Tambah buffer {buf_h} jam pada jadwal rute {row.label}",
             "alasan": f"Model memprediksi peluang telat {row.prediksi * 100:.0f}% (aktual {row.aktual * 100:.0f}% di data uji). "
-                      f"Median keterlambatan {row.telat_median or 0:.0f} menit.",
+                      f"Median keterlambatan {med_delay:.0f} menit.",
             "tindakan": f"Majukan jam berangkat atau janjikan ETA {buf_h} jam lebih longgar ke pelanggan, dan prioritaskan sopir berpengalaman.",
-            "dampak": f"±{late_pm:.0f} pengiriman telat per bulan bisa dicegah",
+            "dampak": f"Sasaran: ±{late_pm:.0f} pengiriman telat per bulan di rute ini",
             "skor": float(late_pm * 2)})
     for row in anomalies.head(4).itertuples():
         recs.append({
@@ -638,12 +648,17 @@ def main(raw, out):
     peak = max(forecast["prediksi"], key=lambda x: x["prediksi"])
     loads_per_truck = mon.loc[last_m, "muatan"] / max(1, act_trucks.loc[last_m])
     need = int(np.ceil(peak["prediksi"] / max(loads_per_truck, 1)))
+    fleet = int(trucks["truck_id"].nunique()) if "truck_id" in trucks else int(len(trucks))
+    gap = need - fleet
+    peak_name = bulan_id(peak["bulan"])
     recs.append({
-        "kategori": "Kapasitas", "target": peak["label"],
-        "judul": f"Siapkan ±{need} truk aktif untuk puncak {peak['label']}",
+        "kategori": "Kapasitas", "target": peak_name,
+        "judul": f"Siapkan ±{need} truk aktif untuk puncak {peak_name}",
         "alasan": f"Peramalan volume {peak['prediksi']:.0f} muatan (rentang {peak['bawah']:.0f}–{peak['atas']:.0f}); "
-                  f"produktivitas saat ini {fdec(loads_per_truck, 1)} muatan per truk per bulan, dengan {int(act_trucks.loc[last_m])} truk aktif pada {bulan_id(last_m)}.",
-        "tindakan": "Atur jadwal perawatan di luar bulan puncak dan siapkan mitra truk cadangan.",
+                  f"produktivitas saat ini {fdec(loads_per_truck, 1)} muatan per truk per bulan, dengan {int(act_trucks.loc[last_m])} truk aktif pada {bulan_id(last_m)}. "
+                  + (f"Armada tercatat {fleet} truk, jadi kurang ±{gap} truk." if gap > 0 else f"Armada tercatat {fleet} truk, jadi masih cukup bila ±{need} di antaranya siap jalan."),
+        "tindakan": ("Sewa atau kontrak mitra truk untuk menutup kekurangan, dan atur jadwal perawatan di luar bulan puncak."
+                     if gap > 0 else "Atur jadwal perawatan di luar bulan puncak supaya truk yang dibutuhkan siap jalan."),
         "dampak": "Mengurangi risiko muatan ditolak saat permintaan naik",
         "skor": 12.0})
     drv = dv.groupby("driver_id").agg(n=("trip_id", "count"), telat=("late", "mean"))
@@ -660,7 +675,8 @@ def main(raw, out):
             "tindakan": "Pasangkan dengan rute berisiko rendah sementara, lakukan coaching perencanaan istirahat dan rute.",
             "dampak": "Menurunkan variasi keterlambatan antar-sopir",
             "skor": float(hi["n"].sum() * (hi["telat"].mean() - dv["late"].mean()) / 6)})
-    fdet = dv.groupby("facility_id")["detention_min"].mean().nlargest(2)
+    fstat = dv.groupby("facility_id")["detention_min"].agg(["mean", "count"])
+    fdet = fstat[fstat["count"] >= 30]["mean"].nlargest(2)
     fname = fac.set_index("facility_id")["facility_name"].to_dict()
     for fid, v in fdet.items():
         recs.append({

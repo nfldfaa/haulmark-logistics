@@ -4,11 +4,10 @@ import {
   ArrowRightIcon, CheckIcon, LightbulbIcon, SlidersHorizontalIcon,
 } from "@phosphor-icons/react";
 import { Badge, num, PageHead, Panel, prefs, Seg, useData } from "../lib";
-import { featureName, predictRisk, riskLabel, riskLevel } from "../predict";
+import { featureName, HARI, predictRisk, riskLabel, riskLevel, saferScenario } from "../predict";
 
 const DONE_KEY = "lk_rec_done";
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
 /* Slider dengan tampilan sama di semua browser; bagian terisi mengikuti nilai */
 function Range({ min, max, step = 1, value, onChange, label }: { min: number; max: number; step?: number; value: number; onChange: (v: number) => void; label: string }) {
@@ -100,7 +99,9 @@ function Simulator() {
     experience: sim.default.experience,
   });
   const out = predictRisk(sim, x);
-  const safer = predictRisk(sim, { ...x, experience: Math.max(x.experience, 20), weekday: 1, truck_age: Math.min(x.truck_age, 3) });
+  const safer = saferScenario(sim, x);
+  const rg = sim.rentang ?? { weight_kg: [1000, 21000], truck_age: [0, 15], experience: [0, 30] };
+  const wMin = Math.floor(rg.weight_kg[0] / 500) * 500, wMax = Math.ceil(rg.weight_kg[1] / 500) * 500;
   const set = (k: string, v: any) => setX((s) => ({ ...s, [k]: v }));
   const lvl = riskLevel(out.p);
   const color = `var(--${lvl === "kritis" ? "bad" : lvl === "waspada" ? "warn" : "good"})`;
@@ -141,15 +142,15 @@ function Simulator() {
           </label>
           <label className="f">
             <span>Berat muatan: <span className="val">{num(x.weight_kg)} kg</span></span>
-            <Range min={1000} max={21000} step={500} value={x.weight_kg} onChange={(v) => set("weight_kg", v)} label="Berat muatan" />
+            <Range min={wMin} max={wMax} step={500} value={x.weight_kg} onChange={(v) => set("weight_kg", v)} label="Berat muatan" />
           </label>
           <label className="f">
             <span>Umur truk: <span className="val">{x.truck_age} tahun</span></span>
-            <Range min={0} max={15} value={x.truck_age} onChange={(v) => set("truck_age", v)} label="Umur truk" />
+            <Range min={rg.truck_age[0]} max={rg.truck_age[1]} value={x.truck_age} onChange={(v) => set("truck_age", v)} label="Umur truk" />
           </label>
           <label className="f full">
             <span>Pengalaman sopir: <span className="val">{x.experience} tahun</span></span>
-            <Range min={0} max={30} value={x.experience} onChange={(v) => set("experience", v)} label="Pengalaman sopir" />
+            <Range min={rg.experience[0]} max={rg.experience[1]} value={x.experience} onChange={(v) => set("experience", v)} label="Pengalaman sopir" />
           </label>
         </div>
         <div className="gauge" aria-live="polite">
@@ -158,7 +159,7 @@ function Simulator() {
           <span><Badge status={lvl}>{riskLabel(out.p)}</Badge></span>
           <div className="meter" style={{ marginTop: 4 }}><i style={{ width: `${out.p * 100}%`, background: color }} /></div>
           <div style={{ fontSize: 13, marginTop: 6 }}>
-            <span className="lbl">Faktor terbesar</span>
+            <span className="lbl">Faktor terbesar dibanding pengiriman rata-rata</span>
             <ul>
               {out.contrib.slice(0, 3).map((c) => (
                 <li key={c.fitur}>{featureName(c.fitur)} {c.nilai >= 0 ? "menaikkan" : "menurunkan"} risiko</li>
@@ -168,10 +169,10 @@ function Simulator() {
           <div className="advice">
             <b>Saran: </b>
             {out.p - safer.p > 0.03
-              ? `pakai sopir berpengalaman (20+ tahun), truk paling lama 3 tahun, dan berangkat Selasa. Peluang telat turun ke ${num(safer.p * 100, 0)}%.`
-              : out.p >= 0.5
-                ? "risiko tetap tinggi meski sopir dan truk diganti. Longgarkan ETA ke pelanggan atau pecah perjalanan dengan relay."
-                : "kombinasi ini sudah termasuk aman. Pertahankan jadwal."}
+              ? `${safer.text}. Peluang telat turun dari ${num(out.p * 100, 0)}% ke ${num(safer.p * 100, 0)}%.`
+              : out.p >= 0.4
+                ? "mengganti sopir, truk, atau hari berangkat hampir tidak menurunkan risiko di rute ini. Longgarkan ETA ke pelanggan atau pecah perjalanan dengan relay."
+                : "kombinasi ini sudah termasuk berisiko rendah. Pertahankan jadwal."}
           </div>
         </div>
       </div>

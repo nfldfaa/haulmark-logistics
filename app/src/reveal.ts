@@ -79,3 +79,45 @@ export function useParallax(deps: unknown[] = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
+
+/**
+ * Efek gulir: `--sp` = kemajuan gulir halaman (0–1) untuk bilah progres di navigasi,
+ * `--sv` = kecepatan gulir (0–1, meredam sendiri) untuk motion blur pada foto.
+ */
+export function useScrollFx() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const still = reduced();
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    let v = 0;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const now = performance.now();
+      const y = window.scrollY;
+      const dt = Math.max(16, now - lastT);
+      const inst = Math.min(1, Math.abs(y - lastY) / dt / 2.2); // ~2,2 px/ms = kecepatan penuh
+      lastY = y;
+      lastT = now;
+      v = still ? 0 : Math.max(inst, v * 0.86);
+      const max = root.scrollHeight - window.innerHeight;
+      root.style.setProperty("--sp", max > 0 ? (y / max).toFixed(4) : "0");
+      root.style.setProperty("--sv", v < 0.02 ? "0" : v.toFixed(3));
+      if (v >= 0.02) raf = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      root.style.removeProperty("--sp");
+      root.style.removeProperty("--sv");
+    };
+  }, []);
+}

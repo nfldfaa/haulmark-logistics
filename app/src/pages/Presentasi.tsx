@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon, ArrowRightIcon, ArrowsInIcon, ArrowsOutIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, PulseIcon, SquaresFourIcon, XIcon,
@@ -19,17 +19,22 @@ export default function Presentasi() {
   const prev = useRef(0);
   const dir = i >= prev.current ? "next" : "prev";
   useEffect(() => { prev.current = i; }, [i]);
-  useLayoutEffect(() => {
-    document.querySelectorAll<HTMLElement>(".slide :is(.s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-rank > div)").forEach((el) => el.classList.add("glass"));
-  }, [i, data]);
-  // kaca cair: kilau mengikuti kursor di kartu slide dan tombol deck
-  const onGlassMove = (e: React.PointerEvent<HTMLElement>) => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>(GLASS);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    el.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  // lensa kaca cair: bulatan yang mengikuti kursor dan memperbesar isi slide di bawahnya
+  const lens = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const onLensMove = (e: React.PointerEvent<HTMLElement>) => {
+    const L = lens.current, C = copy.current;
+    if (!L || !C || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const R = L.offsetWidth / 2, S = ZOOM;
+    L.style.transform = `translate(${x - R}px, ${y - R}px)`;
+    C.style.width = `${r.width}px`;
+    C.style.height = `${r.height}px`;
+    C.style.transform = `translate(${R - x * S}px, ${R - y * S}px) scale(${S})`;
+    L.classList.add("on");
   };
+  const onLensLeave = () => lens.current?.classList.remove("on");
 
   const slides = data ? build(data) : [];
   const n = slides.length;
@@ -58,7 +63,7 @@ export default function Presentasi() {
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
 
   return (
-    <div className="deck" data-theme={theme} onPointerMove={onGlassMove} style={{ "--dp": n ? (i + 1) / n : 0 } as CSSProperties}>
+    <div className="deck" data-theme={theme} style={{ "--dp": n ? (i + 1) / n : 0 } as CSSProperties}>
       <header className="deck-top">
         <span className="brand"><span className="brand-mark" /><span className="brand-name">HAULMARK</span></span>
         <span className="deck-k">{s.e ? `${s.e} · ` : ""}{s.k}</span>
@@ -69,7 +74,12 @@ export default function Presentasi() {
         </div>
       </header>
       <main className="deck-stage">
-        <section className="slide" key={i} data-dir={dir} aria-roledescription="slide" aria-label={`${i + 1} dari ${n}`}>{s.body}</section>
+        <section className="slide" key={i} data-dir={dir} aria-roledescription="slide" aria-label={`${i + 1} dari ${n}`} onPointerMove={onLensMove} onPointerLeave={onLensLeave}>
+          {s.body}
+          <div className="lens" ref={lens} aria-hidden inert>
+            <div className="lens-copy" ref={copy}>{s.body}</div>
+          </div>
+        </section>
       </main>
       <footer className="deck-bot">
         <button className="btn-ghost" onClick={() => go(-1)} disabled={i === 0} aria-label="Slide sebelumnya"><ArrowLeftIcon size={14} /> Sebelumnya</button>
@@ -101,7 +111,7 @@ const TIM: [string, string][] = [
   ["M. Vicky N. A.", "A12.2023.07069"],
 ];
 
-const GLASS = ".s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-rank > div, .deck-bot .btn-ghost, .deck-bot .btn, .deck-tools .icon-btn";
+const ZOOM = 1.7;
 
 const H = ({ a, b }: { a: string; b: string }) => (
   <h2 className="display s-h">{a} <span className="hl">{b}</span></h2>

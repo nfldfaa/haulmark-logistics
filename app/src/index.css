@@ -1163,7 +1163,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 .slide[data-dir="prev"] { animation: slide-prev .75s var(--ease-out) both; }
 @keyframes slide-next { from { opacity: 0; transform: translateX(7%) scale(.95); filter: blur(16px); } }
 @keyframes slide-prev { from { opacity: 0; transform: translateX(-7%) scale(.95); filter: blur(16px); } }
-.slide > * { animation: s-up .85s var(--ease-out) both; animation-delay: calc(.18s + var(--i, 0) * .1s); }
+.slide > :not(.lens) { animation: s-up .85s var(--ease-out) both; animation-delay: calc(.18s + var(--i, 0) * .1s); }
 .slide > :nth-child(2) { --i: 1; } .slide > :nth-child(3) { --i: 2; } .slide > :nth-child(4) { --i: 3; } .slide > :nth-child(5) { --i: 4; } .slide > :nth-child(6) { --i: 5; }
 @keyframes s-up { from { opacity: 0; transform: translateY(2.4cqw); filter: blur(8px); } }
 .s-cards > *, .s-methods > *, .s-stack > *, .s-rank > *, .s-recs > *, .s-flow > li, .s-tags > span, .s-split > * { animation: s-pop .8s var(--ease-out) both; animation-delay: calc(.38s + var(--j, 0) * .08s); }
@@ -1181,7 +1181,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 @keyframes s-big { from { opacity: 0; transform: scale(.7); filter: blur(12px); } }
 /* kartu di slide terangkat saat disorot */
 .s-cards > div, .s-methods > div, .s-recs > div, .s-stack div { transition: translate .3s var(--ease-out), background-color .3s ease; }
-.s-cards > div:hover, .s-methods > div:hover { translate: 0 -.5cqw; }
 .deck[data-theme="dark"] .slide {
   color-scheme: light;
   color: #1a1a1a;
@@ -1224,28 +1223,34 @@ html { scroll-behavior: smooth; scroll-padding-top: 68px; }
 @keyframes ld-mark { 50% { transform: scale(.78); opacity: .7; } }
 @keyframes ld-slide { from { left: -40%; } to { left: 100%; } }
 
-/* PRESENTASI: efek kaca cair saat disorot, highlight judul tersapu masuk */
+/* PRESENTASI: highlight judul tersapu masuk */
 .slide .hl { background: linear-gradient(var(--accent), var(--accent)) left / 0% 100% no-repeat; color: var(--text); animation: hl-wipe .7s .55s var(--ease-out) forwards; }
 @keyframes hl-wipe { to { background-size: 100% 100%; color: #fff; } }
-.glass { position: relative; isolation: isolate; transition: translate .45s var(--ease-out), box-shadow .45s var(--ease-out), background-color .35s ease; }
-.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s ease;
-  background:
-    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 42%),
-    linear-gradient(135deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .15) 45%, rgba(43, 78, 255, .12));
-  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); }
-.glass::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 -10px 24px -14px rgba(43, 78, 255, .35); }
-.glass:hover { translate: 0 -.6cqw; box-shadow: 0 1.6cqw 3.2cqw -1.6cqw rgba(20, 30, 80, .35); }
-.glass:hover::before, .glass:hover::after { opacity: 1; }
-.s-cards > div.glass:hover, .s-methods > div.glass:hover { translate: 0 -.6cqw; }
-/* tombol dan alat deck: kaca cair */
-.deck-bot .btn-ghost, .deck-tools .icon-btn { position: relative; overflow: hidden; transition: background-color .3s ease, border-color .3s ease, translate .3s var(--ease-out), box-shadow .3s ease; }
-.deck-bot .btn-ghost::after, .deck-tools .icon-btn::after, .deck-bot .btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .22); }
-.deck-bot .btn { position: relative; overflow: hidden; transition: translate .3s var(--ease-out), box-shadow .3s ease, filter .3s ease; }
-.deck-bot .btn-ghost:hover:not(:disabled), .deck-tools .icon-btn:hover, .deck-bot .btn:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); }
-.deck-bot .btn-ghost:hover:not(:disabled)::after, .deck-tools .icon-btn:hover::after, .deck-bot .btn:hover:not(:disabled)::after { opacity: 1; }
+
+/* PRESENTASI: lensa kaca cair yang memperbesar isi slide di bawah kursor */
+.slide { position: relative; }
+.lens { position: absolute; left: 0; top: 0; z-index: 5; width: 180px; height: 180px; border-radius: 50%; overflow: hidden; pointer-events: none; display: none; background: var(--surface); will-change: transform; }
+.lens::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 50%; pointer-events: none; 
+  background: radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 42%), radial-gradient(90% 90% at 70% 110%, rgba(43, 78, 255, .16), rgba(43, 78, 255, 0) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 0 0 2px rgba(20, 30, 60, .08), inset 0 10px 22px -8px rgba(255, 255, 255, .9), inset 0 -14px 26px -14px rgba(20, 30, 80, .35); }
+.lens-copy { position: absolute; left: 0; top: 0; transform-origin: 0 0; container-type: inline-size; padding: 5.5cqw 6cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.6cqw; background: var(--surface); }
+.lens-copy, .lens-copy * { animation: none !important; transition: none !important; }
+.lens-copy .hl { background-size: 100% 100%; color: #fff; }
+.lens { scale: 0; opacity: 0; transition: scale .5s var(--ease-out), opacity .3s ease; box-shadow: 0 18px 40px -14px rgba(10, 20, 60, .45), 0 0 0 1px rgba(20, 30, 60, .06); }
+.lens.on { scale: 1; opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .lens { display: block; } }
+.slide > .lens { animation: none; }
+
+/* PRESENTASI: hover kartu yang tenang, garis aksen tipis muncul di atas */
+.s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div { transition: box-shadow .35s var(--ease-out), background-color .35s ease; }
+.s-cards > div:hover, .s-methods > div:hover, .s-recs > div:hover, .s-stack > div:hover { translate: none; box-shadow: inset 0 .25cqw 0 var(--accent); }
+.s-rank > div { transition: border-color .3s ease; }
+.s-rank > div:hover { border-top-color: var(--accent); }
+/* tombol deck: naik tipis, tanpa kilau */
+.deck-bot .btn-ghost, .deck-tools .icon-btn { transition: border-color .25s ease, color .25s ease, background-color .25s ease; }
+.deck-bot .btn-ghost:hover:not(:disabled), .deck-tools .icon-btn:hover { border-color: var(--text-2); }
+.deck-bot .btn { transition: filter .25s ease; }
+.deck-bot .btn:hover:not(:disabled) { filter: brightness(1.08); }
 .deck-dots button:hover { background: var(--text-3); }
 /* langkah bernomor: nomornya memakai ::before, jadi sorotannya tanpa lapisan kaca */
 .s-flow li { transition: background-color .3s ease, padding-left .35s var(--ease-out); }

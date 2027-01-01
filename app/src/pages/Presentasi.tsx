@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeftIcon, ArrowRightIcon, ArrowsInIcon, ArrowsOutIcon, BrainIcon, ChartBarIcon, GaugeIcon, LightbulbIcon, PulseIcon, SquaresFourIcon, XIcon,
@@ -19,6 +19,17 @@ export default function Presentasi() {
   const prev = useRef(0);
   const dir = i >= prev.current ? "next" : "prev";
   useEffect(() => { prev.current = i; }, [i]);
+  useLayoutEffect(() => {
+    document.querySelectorAll<HTMLElement>(".slide :is(.s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-flow > li, .s-rank > div)").forEach((el) => el.classList.add("glass"));
+  }, [i, data]);
+  // kaca cair: kilau mengikuti kursor di kartu slide dan tombol deck
+  const onGlassMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>(GLASS);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  };
 
   const slides = data ? build(data) : [];
   const n = slides.length;
@@ -47,7 +58,7 @@ export default function Presentasi() {
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
 
   return (
-    <div className="deck" data-theme={theme} style={{ "--dp": n ? (i + 1) / n : 0 } as CSSProperties}>
+    <div className="deck" data-theme={theme} onPointerMove={onGlassMove} style={{ "--dp": n ? (i + 1) / n : 0 } as CSSProperties}>
       <header className="deck-top">
         <span className="brand"><span className="brand-mark" /><span className="brand-name">HAULMARK</span></span>
         <span className="deck-k">{s.e ? `${s.e} · ` : ""}{s.k}</span>
@@ -89,6 +100,8 @@ const TIM: [string, string][] = [
   ["Indra Haryana", "A12.2023.07083"],
   ["M. Vicky N. A.", "A12.2023.07069"],
 ];
+
+const GLASS = ".s-cards > div, .s-methods > div, .s-recs > div, .s-stack > div, .s-flow > li, .s-rank > div, .deck-bot .btn-ghost, .deck-bot .btn, .deck-tools .icon-btn";
 
 const H = ({ a, b }: { a: string; b: string }) => (
   <h2 className="display s-h">{a} <span className="hl">{b}</span></h2>

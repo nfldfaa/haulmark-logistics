@@ -26,7 +26,11 @@ export function useReveal(deps: unknown[] = []) {
       },
       { threshold: 0.1, rootMargin: "0px 0px -4% 0px" },
     );
-    els.forEach((e) => io.observe(e));
+    // tunggu layar pemuatan awal selesai, supaya animasi muncul tidak terjadi di baliknya
+    const start = () => els.forEach((e) => io.observe(e));
+    const waiting = document.documentElement.classList.contains("is-loading");
+    if (waiting) window.addEventListener("splashdone", start, { once: true });
+    else start();
     // Di ujung halaman, elemen terakhir bisa tak pernah melewati ambang: tampilkan semua yang tersisa.
     const atEnd = () => {
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
@@ -39,6 +43,7 @@ export function useReveal(deps: unknown[] = []) {
     window.addEventListener("scroll", atEnd, { passive: true });
     return () => {
       io.disconnect();
+      window.removeEventListener("splashdone", start);
       window.removeEventListener("scroll", atEnd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

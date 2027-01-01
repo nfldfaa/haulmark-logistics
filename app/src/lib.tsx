@@ -25,6 +25,10 @@ export function DataProvider({ children, initial = null }: { children: ReactNode
       .then(setData)
       .catch((e) => setError(String(e)));
   }, []);
+  // tutup layar pemuatan awal (index.html) begitu data siap atau gagal
+  useEffect(() => {
+    if (data || error) (window as unknown as { __splashDone?: () => void }).__splashDone?.();
+  }, [data, error]);
   return <DataCtx.Provider value={{ data, error }}>{children}</DataCtx.Provider>;
 }
 export const useData = () => useContext(DataCtx);
@@ -337,7 +341,11 @@ export function Loading() {
       {error ? (
         <span className="err">Data analisis gagal dimuat ({error}). Pastikan file public/data/insights.json sudah dibuat oleh pipeline Python.</span>
       ) : (
-        "Memuat data analisis…"
+        <span className="loader" role="status">
+          <span className="brand-mark" aria-hidden />
+          <span className="loader-bar" aria-hidden><i /></span>
+          <span className="loader-t">Memuat data analisis…</span>
+        </span>
       )}
     </div>
   );

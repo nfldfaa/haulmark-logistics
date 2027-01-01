@@ -147,9 +147,14 @@ export function useSectionFx(deps: unknown[] = []) {
       const span = Math.max(1, vh - nav);
       for (const el of els) {
         el.dataset.fx = "";
-        const r = el.getBoundingClientRect();
-        const en = Math.max(0, Math.min(1, Math.min(r.top - nav, r.bottom - vh) / span));
-        const ex = Math.max(0, Math.min(1, (nav - r.top - Math.max(0, r.height - span)) / span));
+        // posisi tata letak (tanpa transform), supaya efeknya tidak mengukur dirinya sendiri
+        let docTop = 0;
+        for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) docTop += n.offsetTop;
+        const h = el.offsetHeight;
+        const top = docTop - window.scrollY;
+        const bottom = top + h;
+        const en = Math.max(0, Math.min(1, Math.min(top - nav, bottom - vh) / span));
+        const ex = Math.max(0, Math.min(1, (nav - top - Math.max(0, h - span)) / span));
         el.style.setProperty("--en", en < 0.002 ? "0" : en.toFixed(3));
         el.style.setProperty("--ex", ex < 0.002 ? "0" : ex.toFixed(3));
       }
